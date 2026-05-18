@@ -1,5 +1,7 @@
 # 记忆系统架构
 
+> 定位说明：本文件保留为 Phase 3 时期的历史架构说明与记忆体系长期参考，不再作为当前 phase 的正式 technical contract。当前阶段若要引用其中判断，应优先写回当前 technical design 或 ADR。
+
 ## 1. 五层记忆模型
 
 ```

@@ -4,7 +4,7 @@
 1. `docs/phases/phase-06-rag-2.0/HANDOFF.md`
 2. 当前阶段配套文档：
    `docs/prd/phase-06-rag-2.0.md`
-   `docs/technical/phase-06-rag-architecture.md`
+   `docs/technical/phase-06-rag-technical-design.md`
    `docs/testing/phase-06-rag-2.0-test-plan.md`
 3. 在进入正式实现、阶段切换或中途重规划前，读取：
    `docs/process/DEVELOPMENT_FLOW.md`
@@ -15,7 +15,7 @@
 6. 只有在需要长期判断或后续阶段信息时，才继续读取 `DESIGN.md` 与 roadmap
 
 当前阶段：
-Phase 6 `RAG 2.0 — 多路召回与智能检索` 处于规划完成、待进入实现前的状态。
+Phase 6 `RAG 2.0 — 多路召回与智能检索` 已完成规划修补与 validate 收口，进入实现前的主要前提已经明确。
 
 阶段目标：
 在不改变现有 `MemoryReadService` 对外契约的前提下，把检索基础设施升级为多路召回、级联重排、动态 TopK 与领域化 chunk 策略，并为后续 Agentic RAG 预留可复用底座。
@@ -43,7 +43,7 @@ Phase 6 `RAG 2.0 — 多路召回与智能检索` 处于规划完成、待进入
 - `docs/process/DEVELOPMENT_FLOW.md`
 - `docs/phases/phase-06-rag-2.0/HANDOFF.md`
 - `docs/prd/phase-06-rag-2.0.md`
-- `docs/technical/phase-06-rag-architecture.md`
+- `docs/technical/phase-06-rag-technical-design.md`
 - `docs/testing/phase-06-rag-2.0-test-plan.md`
 - `docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md`
 - `docs/phases/phase-06-rag-2.0/ACCEPTANCE.md`
@@ -62,10 +62,10 @@ mvn test -pl dish-memory -am -s settings-test.xml -DfailIfNoTests=false
 ```
 
 下一步：
-1. 完成本轮文档体系收口并提交
-2. 确认当前 `main` 上未提交的 gateway/memory 重构是否需要先收尾
-3. 从稳定状态创建 `phase-06-rag-2.0` 分支
-4. 按 Phase 6 文档包进入实现
+1. 先收敛当前 `main` 上未提交文档 / 代码改动，确认进入 Phase 6 前的稳定基线
+2. 从稳定状态创建 `phase-06-rag-2.0` 分支
+3. 按 `IMPLEMENTATION_PLAN.md` 从 `M0` 开始执行：先固化 ownership、评测口径与 ES decision gate
+4. 再进入 `M1` 及后续实现里程碑
 5. 在实现过程中把真实验证证据持续回写 `ACCEPTANCE.md`
 
 上下文预算规则：

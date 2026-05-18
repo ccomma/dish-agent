@@ -1,5 +1,7 @@
 # 安全与工具治理
 
+> 定位说明：本文件保留为 Phase 2 时期的历史架构说明与跨阶段安全/治理参考，不再作为当前 phase 的正式 technical contract。若其中某项约束重新成为当前正式边界，应写回当前 technical design、ADR 或其他 owning layer。
+
 ## 1. 安全架构总览
 
 ```

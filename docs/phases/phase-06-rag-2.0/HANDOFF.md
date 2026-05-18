@@ -3,7 +3,7 @@
 加载顺序：
 1. `docs/process/DEVELOPMENT_FLOW.md`
 2. `docs/prd/phase-06-rag-2.0.md`
-3. `docs/technical/phase-06-rag-architecture.md`
+3. `docs/technical/phase-06-rag-technical-design.md`
 4. `docs/testing/phase-06-rag-2.0-test-plan.md`
 5. `docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md`
 6. 恢复执行顺序：
@@ -27,6 +27,7 @@ Phase 6 `RAG 2.0 — 多路召回与智能检索`
 - 动态 TopK
 - 餐饮领域 chunk 策略与元数据富化
 - 检索缓存与向量索引优化
+- `dish-agent-dish` 业务 RAG 主链对统一检索底座的收敛
 
 非范围：
 - Agentic RAG 三层自主检索
@@ -36,7 +37,7 @@ Phase 6 `RAG 2.0 — 多路召回与智能检索`
 
 关键文档：
 - PRD：`docs/prd/phase-06-rag-2.0.md`
-- 技术设计：`docs/technical/phase-06-rag-architecture.md`
+- 技术设计：`docs/technical/phase-06-rag-technical-design.md`
 - 测试计划：`docs/testing/phase-06-rag-2.0-test-plan.md`
 - 实现计划：`docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md`
 - 验收记录：`docs/phases/phase-06-rag-2.0/ACCEPTANCE.md`
@@ -54,11 +55,11 @@ mvn compile -pl dish-common,dish-control-api,dish-memory,dish-planner,dish-polic
 ```
 
 下一步：
-1. 完成当前文档与工作区状态收敛
-2. 建立 `RetrievalChannel` 抽象与双路召回编排边界
-3. 明确 Elasticsearch 集成与索引管理方案
-4. 为 `MemoryReadService` 的兼容改造补齐回归测试
-5. 在实现前确认 Phase 6 acceptance 指标如何采样与记录
+1. 完成当前工作区状态收敛，并创建 `phase-06-rag-2.0` 分支
+2. 从 `IMPLEMENTATION_PLAN.md` 的 `M0` 开始：先确认 ownership、评测口径与 ES decision gate
+3. 建立 `RetrievalChannel` 抽象与双路召回编排边界
+4. 为 `MemoryReadService` 的兼容改造与 `dish-agent-dish` 接入收敛补齐回归测试
+5. 在实现过程中持续把 acceptance 指标采样路径与真实结果写回 `ACCEPTANCE.md`
 
 上下文预算规则：
 实现过程中优先读取 PRD、技术设计、测试计划和实现计划；只有在后续阶段边界发生变化时，才回看 roadmap 和 discovery 文档。

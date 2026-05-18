@@ -1,5 +1,7 @@
 # Phase 6 Technical Design: RAG 2.0
 
+> 定位说明：本文件是当前 Phase 6 的正式 technical design。在进入实现、验证、validate 或当前 phase 相关 replanning 前，应优先以本文件作为技术契约，而不是回到旧的历史架构说明中寻找隐藏真相。
+
 ## 设计目标
 
 本设计只覆盖 Phase 6 的检索基础设施升级，不承担 Agentic RAG、GraphRAG 或多模态阶段的详细设计。
@@ -23,6 +25,13 @@ query
 2. 质量控制不足：召回后缺少统一融合和层级重排
 3. 语料建模不足：菜单、菜谱、FAQ、政策文档的切分方式混在一起
 
+除此之外，当前代码仍存在 ownership 分裂：
+
+- `dish-memory` 已经拥有记忆检索编排能力，是控制面与共享检索底座的自然落点
+- `dish-agent-dish` 仍保留本地 `EmbeddingStore` 驱动的业务 RAG 检索实现
+
+如果不先明确边界，Phase 6 很容易演变成“双套检索主链并行维护”。
+
 ## 架构范围
 
 ### 范围内
@@ -33,6 +42,7 @@ query
 - 粗排 + 精排 + 动态 TopK
 - 领域化 chunk 和 metadata 富化
 - 缓存与向量索引优化
+- `dish-agent-dish` 业务 RAG 主链对统一检索底座的收敛路径
 
 ### 范围外
 
@@ -42,6 +52,57 @@ query
 - 跨 Agent 检索流量治理
 
 ## 主链路设计
+
+Phase 6 规划中的 canonical retrieval chain 应明确落在 `dish-memory`：
+
+```text
+query
+  -> retrieval orchestration
+  -> vector / bm25 channels
+  -> dedupe + RRF fusion
+  -> coarse rerank
+  -> fine rerank
+  -> dynamic top-k
+  -> retrieval result
+  -> business agent context assembly
+```
+
+这条主链有两个边界约束：
+
+1. 检索基础设施职责止于“返回统一 retrieval result”，不直接侵入业务 Agent 的提示词拼装与回答生成。
+2. 业务 Agent 可以保留 query 组装和上下文消费，但不再长期拥有独立主检索路径。
+
+## Ownership 设计
+
+### Canonical owner
+
+Phase 6 完成后，餐饮知识检索底座的 canonical owner 是 `dish-memory`。以下能力都应在该模块统一演进：
+
+- 多通道召回抽象
+- 融合与去重
+- 粗排 / 精排 / 动态 TopK
+- chunk 类型与 metadata 驱动的检索能力
+- 检索缓存、索引优化与质量评测口径
+
+### Business-agent responsibilities
+
+`dish-agent-dish` 与其他业务 Agent 在 Phase 6 后仍可以保留：
+
+- query 组装
+- 业务上下文拼接
+- 检索结果到提示词上下文的消费
+- 与生成链路强绑定的展示格式
+
+但不应继续长期持有独立演进的主检索策略、评分链和索引选择逻辑。
+
+### 收敛策略
+
+Phase 6 默认采用“统一底座 + 渐进迁移”的收敛策略：
+
+1. `dish-memory` 先成为双路召回、融合、重排、动态 TopK 的统一实现落点
+2. `dish-agent-dish` 的业务 RAG 主链在本阶段内完成对统一检索底座的接入或明确迁移适配层
+3. 若短期内仍保留本地上下文组装代码，也只能消费统一检索结果，不再维持独立检索主路径
+4. 其他业务 Agent 若后续新增垂直知识检索能力，应直接接入这条统一主链，而不是复制一套本地 retrieval stack
 
 ### 1. 召回通道抽象
 
@@ -72,6 +133,20 @@ public interface RetrievalChannel {
 2. 处理超时与异常
 3. 对结果去重
 4. 将结果交给融合层
+
+该编排层应位于 `dish-memory` 的检索底座内，而不是重新分散到业务 Agent 模块。
+
+### 2a. BM25 Provider 决策门
+
+Phase 6 当前把 Elasticsearch 视为 BM25 主方案候选，而不是无条件接受的既成事实。
+
+进入正式实现后，应尽早完成一个显式决策门：
+
+1. ES 接入复杂度是否与本阶段收益匹配
+2. 索引初始化、测试环境与本地验证是否足够可控
+3. 当 ES 暂不可接受时，是否切换为“保留 BM25 通道接口 + 暂不落生产级 provider”的阶段性方案
+
+也就是说，Phase 6 必须保证“多通道架构可成立”，但不要求在任何代价下把 ES 强行落满。
 
 ### 3. 融合策略
 
@@ -151,6 +226,14 @@ Phase 6 先覆盖：
 - 粗排附加权重
 - 后续可解释性展示
 
+### Ingestion ownership
+
+Phase 6 需要同时明确“谁负责生成可检索语料”与“谁负责消费检索结果”：
+
+- chunk 规则和 metadata 契约由统一检索底座定义
+- 具体知识预热或导入流程可以由业务模块触发，但最终写入和检索消费契约必须与 `dish-memory` 对齐
+- 若业务 Agent 仍保留本地知识预热工具，其产物也必须映射到统一的 chunk / metadata 约束
+
 ## 缓存与性能设计
 
 ### Query Embedding Cache
@@ -175,6 +258,7 @@ Phase 6 先覆盖：
 2. 若 BM25 通道异常，系统可退化为向量单路
 3. 若精排异常，系统可退化为粗排或融合结果
 4. 若动态 TopK 决策失败，系统可退化为固定 K
+5. 若业务 Agent 迁移尚未完全结束，应通过适配层消费统一检索结果，而不是长期保留平行主检索链
 
 ## 测试与验证关注点
 

@@ -16,6 +16,19 @@
 2. [DESIGN.md](DESIGN.md)
 3. [docs/roadmap/PROJECT_DEVELOPMENT_PLAN.md](docs/roadmap/PROJECT_DEVELOPMENT_PLAN.md)
 
+### 我想系统理解项目是如何演化出来的
+
+1. [docs/roadmap/PROJECT_DEVELOPMENT_PLAN.md](docs/roadmap/PROJECT_DEVELOPMENT_PLAN.md)
+2. `docs/prd/` 中的 Phase 1-5 历史阶段 PRD
+3. [docs/technical/README.md](docs/technical/README.md)
+4. `docs/testing/` 中的历史阶段测试计划
+5. [docs/interview/INTERVIEW_MASTER_GUIDE.md](docs/interview/INTERVIEW_MASTER_GUIDE.md)
+
+如果你只想先抓住全貌，再进入深度复盘：
+
+1. [docs/interview/INTERVIEW_PROJECT_COGNITION_CARD.md](docs/interview/INTERVIEW_PROJECT_COGNITION_CARD.md)
+2. [docs/interview/INTERVIEW_MASTER_GUIDE.md](docs/interview/INTERVIEW_MASTER_GUIDE.md)
+
 ### 我想开始继续开发
 
 1. 如果通过 agent 续接：先读 [AGENTS.md](AGENTS.md) 或 [CLAUDE.md](CLAUDE.md)
@@ -26,7 +39,7 @@
 ### 我想看当前阶段设计细节
 
 - [docs/prd/phase-06-rag-2.0.md](docs/prd/phase-06-rag-2.0.md)
-- [docs/technical/phase-06-rag-architecture.md](docs/technical/phase-06-rag-architecture.md)
+- [docs/technical/phase-06-rag-technical-design.md](docs/technical/phase-06-rag-technical-design.md)
 - [docs/testing/phase-06-rag-2.0-test-plan.md](docs/testing/phase-06-rag-2.0-test-plan.md)
 - [docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md](docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md)
 - [docs/phases/phase-06-rag-2.0/ACCEPTANCE.md](docs/phases/phase-06-rag-2.0/ACCEPTANCE.md)

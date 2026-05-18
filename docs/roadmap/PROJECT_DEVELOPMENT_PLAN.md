@@ -4,6 +4,8 @@
 
 本路线图维护的是阶段顺序、阶段目标、退出条件和下一阶段前置依赖，不承担日常任务拆解。具体实现顺序由各 phase 的 `IMPLEMENTATION_PLAN.md` 管理。
 
+阅读历史阶段时，优先把每个 phase 看成一组“问题 -> 阶段文档 -> 代码结果”的演化单元，而不是只看版本号。Phase 1-5 的 `PRD / Technical / Test` 已按当前仓库事实补齐到 `docs/prd/`、`docs/technical/`、`docs/testing/`，用于帮助阅读者在不先钻代码的前提下理解系统是如何演化到今天这套结构的。
+
 ## 当前总览
 
 | 阶段 | 主题 | 状态 | 结果定位 |
@@ -19,11 +21,36 @@
 | Phase 9 | 多模态与知识图谱 | 远期 | v4.0 |
 | Phase 10 | 平台化与评测体系 | 远期 | v4.0+ |
 
+## 优先业务样板
+
+后续阶段的价值判断，优先看它是否让下面这些真实餐饮业务链路更完整、更可信，而不是只看是否引入了新的 AI 名词：
+
+1. 退款申请与治理链
+2. 菜品 / 政策问答链
+3. 运行态排障与回放链
+
+## 演化主线
+
+从今天回看，`dish-agent` 的已完成阶段并不是“功能列表”，而是三条逐步收紧的建设主线：
+
+1. **主链先跑通**
+   - Phase 1 建立 Gateway + Agent Cluster 的最小执行主链
+   - Phase 2 把规划、策略、审批从执行链中抽出，形成治理骨架
+2. **证据层补齐**
+   - Phase 3 把记忆与基础检索统一进 `dish-memory`
+   - Phase 4 把执行过程变成可持久化、可回放、可恢复的运行态
+3. **运维与展示能力外化**
+   - Phase 5 把指标、trace、Mission Control 和 Grafana drill-down 串起来
+
+这三条主线共同决定了为什么项目今天会呈现出 `Gateway -> Control Plane -> Agent Cluster` 的分层，而不是停留在一个会聊天的单体 Agent。
+
 ## 已完成阶段摘要
 
 ### Phase 1: 微服务底座与 Agent 主链路
 
 完成了 Gateway、Agent Cluster、Dubbo RPC、ReAct 主循环等基础能力，建立了平台最初的执行主干。
+
+这一阶段真正解决的问题是：如何让自然语言请求先进入一个稳定的企业级微服务主链，而不是把所有逻辑塞进单个 Agent 或 Demo 控制器。
 
 退出结果：
 
@@ -31,9 +58,17 @@
 - Agent 调用链路成型
 - 会话与工具调用主路径可验证
 
+关键文档：
+
+- PRD：`docs/prd/phase-01-microservice-agent-mainline.md`
+- Technical：`docs/technical/phase-01-microservice-agent-mainline-technical-design.md`
+- Test：`docs/testing/phase-01-microservice-agent-mainline-test-plan.md`
+
 ### Phase 2: Control Plane 与审批闭环
 
 把 Planner / Policy / Memory 从执行链路中抽出，形成独立控制面。
+
+这一阶段真正解决的问题是：当业务动作开始涉及风险等级和审批时，系统不能只会“执行”，还必须能在执行前先规划、先判定、先挂起。
 
 退出结果：
 
@@ -41,9 +76,17 @@
 - 编排预览、策略门禁、审批恢复链路
 - 控制台入口成型
 
+关键文档：
+
+- PRD：`docs/prd/phase-02-control-plane-approval.md`
+- Technical：`docs/technical/phase-02-control-plane-approval-technical-design.md`
+- Test：`docs/testing/phase-02-control-plane-approval-test-plan.md`
+
 ### Phase 3: 双层记忆与召回基础
 
 完成 Redis 时间线 + Milvus 向量库的双层记忆结构，并建立召回解释能力。
+
+这一阶段真正解决的问题是：执行链需要一套统一的“记忆与知识读取入口”，否则 preview、RAG、长期知识和后续治理都只能各自维护私有状态。
 
 退出结果：
 
@@ -51,9 +94,17 @@
 - 混合检索基础
 - 长期知识预热与召回解释
 
+关键文档：
+
+- PRD：`docs/prd/phase-03-memory-retrieval-foundation.md`
+- Technical：`docs/technical/phase-03-memory-retrieval-foundation-technical-design.md`
+- Test：`docs/testing/phase-03-memory-retrieval-foundation-test-plan.md`
+
 ### Phase 4: Execution Runtime 与回放
 
 补齐执行图、事件流、回放与 Mission Control 观测入口。
+
+这一阶段真正解决的问题是：系统不能只“做成了”，还必须能回答“这次执行到底发生了什么、哪里失败、审批后如何继续”。
 
 退出结果：
 
@@ -61,9 +112,17 @@
 - Event Stream 与 replay
 - DAG 可视化控制台
 
+关键文档：
+
+- PRD：`docs/prd/phase-04-execution-runtime-replay.md`
+- Technical：`docs/technical/phase-04-execution-runtime-technical-design.md`
+- Test：`docs/testing/phase-04-execution-runtime-replay-test-plan.md`
+
 ### Phase 5: 全链路可观测与 Trace Bridge
 
 把指标、追踪和 Grafana drill-down 链接起来，形成平台级观测底座。
+
+这一阶段真正解决的问题是：即使 execution runtime 已经可回放，如果看不到 metrics、trace 和跨服务 drill-down，平台仍然很难真正生产化，也很难用于教学和面试展示。
 
 退出结果：
 
@@ -71,11 +130,17 @@
 - Gateway 手工 span
 - Mission Control 到 Grafana 的 trace bridge
 
+关键文档：
+
+- PRD：`docs/prd/phase-05-observability-trace-bridge.md`
+- Technical：`docs/technical/phase-05-observability-trace-bridge-technical-design.md`
+- Test：`docs/testing/phase-05-observability-trace-bridge-test-plan.md`
+
 ## 当前阶段：Phase 6 — RAG 2.0
 
 ### 阶段目标
 
-把 `dish-memory` 的检索层从“单路向量检索”升级为“多路召回 + 级联重排 + 动态 TopK + 领域化 chunk 策略”的可扩展底座。
+把 `dish-memory` 的检索层从“单路向量检索”升级为“多路召回 + 级联重排 + 动态 TopK + 领域化 chunk 策略”的可扩展底座，并让餐饮业务 RAG 主链收敛到这一统一检索底座。
 
 ### 输入
 
@@ -88,6 +153,7 @@
 - 稳定的多通道召回基础设施
 - 可回退的融合与重排主链路
 - 可被后续 phase 复用的 chunk / metadata / cache / index 能力
+- 业务 Agent 对统一检索底座的清晰接入边界
 - 与 Phase 6 对应的真实 acceptance 证据
 
 ### 核心能力
@@ -120,21 +186,34 @@ Phase 7 或后续 Agentic RAG 相关工作，默认建立在 Phase 6 已提供�
 
 ### Phase 7: 智能对话引擎
 
-目标：把简单问答、多轮澄清、上下文承接和模糊指代处理做成更稳定的对话执行层。
+目标：把点餐问答、多轮澄清、上下文承接和模糊指代处理做成更稳定的对话执行层，并开始引入更强的执行语义增强，让“顾客 / 服务员如何自然地把请求说完整”成为正式能力。
 
 前置依赖：
 
 - 稳定的检索底座
 - 更清晰的执行状态与上下文表达
 
+这一阶段主要吸收的长期方向包括：
+
+- 更强的对话澄清与上下文补全
+- 更复杂的执行节点语义
+- 在 execution plan 上逐步尝试更强的 fallback / retry / branch 组织方式
+
 ### Phase 8: 记忆系统升级
 
-目标：把记忆从“会话级可检索”推进到“用户级可复用、可治理、可清理”。
+目标：把记忆从“会话级可检索”推进到“用户级可复用、可治理、可清理”，为偏好承接、复购引导和推荐提供可信基础。
 
 前置依赖：
 
 - Phase 3 的基础记忆能力
 - Phase 6 的检索质量提升
+
+这一阶段主要吸收的长期方向包括：
+
+- session summary 沉淀
+- user profile / preference
+- 生命周期治理
+- 更稳定的跨会话知识承接
 
 ### Phase 9: 多模态与知识图谱
 
@@ -147,12 +226,25 @@ Phase 7 或后续 Agentic RAG 相关工作，默认建立在 Phase 6 已提供�
 
 ### Phase 10: 平台化与评测体系
 
-目标：把 Agent 生命周期、工具治理、质量评估和多租户能力平台化。
+目标：把 Agent 生命周期、工具治理、质量评估、多租户能力、灰度发布和可量化验证平台化。
 
 前置依赖：
 
 - 稳定的执行、记忆、检索与观测底座
 - 可复用的指标与验收口径
+
+这一阶段主要吸收的长期方向包括：
+
+- 离线评测集与 benchmark
+- 在线质量抽样与趋势对比
+- Agent 生命周期与灰度治理
+- 多租户质量与运维视图
+
+## 未来方向如何阅读
+
+未来 Phase 7-10 不是把旧历史文档里所有设想原样搬过来，而是把那些“今天还没完成、但确实有长期价值”的方向重新按问题归属和前置依赖整理后的结果。
+
+如果某个能力只存在于旧 `technical` 历史说明中，却没有出现在这里或 `DESIGN.md` 的长期演进向量里，默认视为尚未被接受为正式未来规划。
 
 ## 关于 Agentic RAG 的位置
 

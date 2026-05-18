@@ -30,7 +30,7 @@ mvn test -s settings-test.xml
 ## 最终制品
 
 - `docs/prd/phase-06-rag-2.0.md`
-- `docs/technical/phase-06-rag-architecture.md`
+- `docs/technical/phase-06-rag-technical-design.md`
 - `docs/testing/phase-06-rag-2.0-test-plan.md`
 - `docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md`
 - `docs/adr/ADR-003-multi-recall-fusion.md`

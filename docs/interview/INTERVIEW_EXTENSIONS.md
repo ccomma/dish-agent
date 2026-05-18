@@ -1,5 +1,13 @@
 # 面试扩展思考：二维火餐饮 SaaS 场景
 
+> 当前定位：扩展方向库
+> 默认配套文档：
+> - [INTERVIEW_STRATEGY.md](INTERVIEW_STRATEGY.md)
+> - [INTERVIEW_PHASE_PLAN.md](INTERVIEW_PHASE_PLAN.md)
+> - [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md)
+>
+> 本文档保留长期加分方向与扩展技术点，不直接代表未来 1 个月的默认优先级。
+
 ## 场景设定
 
 假设你的 dish-agent 是为 **二维火（2D Fire）** 这样的餐饮 SaaS 系统设计的 AI 智能助手层。二维火核心业务：
