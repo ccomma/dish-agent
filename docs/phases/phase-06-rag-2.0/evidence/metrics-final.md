@@ -18,7 +18,7 @@
 | Recall@5 | 1.00 | in-memory hybrid（vector + canonical BM25 + RRF） | `Phase6RetrievalEvaluationTest` 在 query-set v1 的 3 条样本上执行；仅代表该 smoke 集。 |
 | MRR | 1.00 | in-memory hybrid（vector + canonical BM25 + RRF） | 同上。 |
 | NDCG@5 | 1.00 | in-memory hybrid（vector + canonical BM25 + RRF） | 同上。 |
-| 检索 P95 | 3.158 ms | in-memory hybrid（100 次，3 条 query 循环） | M2c 最终跨模块回归中的 `Phase6RetrievalLatencyTest` 本机结果；不包含网络、Milvus、ES 或 cross-encoder 延迟。 |
+| 检索 P95 | 1.528 ms | in-memory hybrid（100 次，3 条 query 循环） | 合并提交 `8719696` 在 `main` 复验时的 `Phase6RetrievalLatencyTest` 本机结果；不包含网络、Milvus、ES 或 cross-encoder 延迟。 |
 | cache correctness | TTL、租户隔离、写入失效通过 | in-process result cache | `RetrievalResultCacheTest` 与 `MemoryRetrievalEngineChannelTest` 覆盖。 |
 
 ### Provider 决策门

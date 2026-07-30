@@ -10,14 +10,16 @@
    `docs/phases/phase-06-rag-2.0/ES_PRODUCTION_IMPLEMENTATION_PLAN.md`
 
 当前阶段：
-Phase 6 `RAG 2.0 — 多路召回与智能检索`
+Phase 6 `RAG 2.0 — 多路召回与智能检索` 已完成并合并到 `main`。本文档作为已关闭阶段的恢复与审计入口保留。
 
 阶段目标：
 把当前单路检索升级为可扩展的检索基础设施，覆盖双路召回、级联重排、动态 TopK、领域化 chunk 策略、缓存与索引优化，并保持对上游调用方的兼容。
 
 分支与提交策略：
 - Phase 分支：`phase-06-rag-2.0`，工作区为 `.worktrees/phase-06-rag-2.0`
-- Phase 6 实现与本地重新验收完成；用户已授权提交和推送，合并仍需单独决定
+- Phase 实现提交：`2b3c294`（已推送到 `origin/phase-06-rag-2.0`）
+- `main` 合并提交：`8719696`（`merge: 完成阶段 6`）
+- Phase 分支与 worktree 暂时保留作为阶段证据
 - 不强推
 
 已完成范围：
@@ -58,7 +60,7 @@ mvn compile -pl dish-common,dish-control-api,dish-memory,dish-planner,dish-polic
 ```
 
 下一步：
-1. 提交并推送 `phase-06-rag-2.0`
+1. 新需求不得继续扩写已关闭的 Phase 6；Phase 7 应先建立独立 planning package 和实现分支
 2. 若提供真实 ES 环境，执行集群兼容性、索引生命周期与 query-set 参数调优
 
 上下文预算规则：

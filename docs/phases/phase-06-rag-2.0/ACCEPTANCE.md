@@ -52,7 +52,7 @@ mvn test -pl dish-agent-dish,dish-memory -am -s settings-test.xml -DfailIfNoTest
 - `dish-agent-dish` 删除本地 `EmbeddingStore`、检索器和知识预热器，改为按当前业务 query 消费 `MemoryReadResult`；Gateway snippets 仅是控制面 preview，不进入回答上下文，reflection 扩写后会以新 query 再次读取长期知识。
 - TTL 查询结果缓存覆盖命中、过期、租户隔离和写入失效。
 - 最新回归中，`dish-memory` 66 项测试通过，0 failures / 0 errors；跨 `dish-agent-dish` 回归与主微服务链编译结果见 evidence 文件。
-- query-set v1（3 条）在 in-memory hybrid 模式下得到 Recall@5、MRR、NDCG@5 均为 1.00；100 次固定样本循环的最终跨模块回归 P95 为 3.158 ms。完整口径见 evidence 文件。
+- query-set v1（3 条）在 in-memory hybrid 模式下得到 Recall@5、MRR、NDCG@5 均为 1.00；合并后的 `main` 上，100 次固定样本循环的最终复验 P95 为 1.528 ms。完整口径见 evidence 文件。
 - ES adapter 已实现版本化 template、read / write alias、三种 bootstrap mode、strict schema / embedding fail-fast、bulk 幂等写入与部分失败识别、单请求混合查询、响应映射和有界 TLS 连接配置；本地没有真实 ES 集群，因此这里只认定 contract 已验证，不认定集群兼容性、质量或性能已验证。
 - 全量 `mvn test -s settings-test.xml` 已执行；Phase 6 涉及模块通过，但无关的 `langchain4j-enterprise` 有 22 项既有测试因缺少未纳入仓库的 `config.properties` 失败。该环境前置问题未在本阶段修改，详见 `evidence/commands.md`。
 
@@ -85,12 +85,13 @@ mvn test -pl dish-agent-dish,dish-memory -am -s settings-test.xml -DfailIfNoTest
 
 ## 提交 / 分支证据
 
-实现与验收已完成，用户已授权提交和推送；提交后补充实际 commit / push 结果：
+实现、验收与合并已完成：
 
-- Phase 分支名
-- 关键提交
-- 合并到 `main` 的提交
-- 如有远端分支，记录 push 结果
+- Phase 分支：`phase-06-rag-2.0`
+- Phase 关键提交：`2b3c294`（`feat: 完成阶段 6 生产级混合检索`）
+- 远端阶段分支：`origin/phase-06-rag-2.0` 已同步到 `2b3c294`
+- `main` 合并提交：`8719696`（`merge: 完成阶段 6`）
+- Phase 分支与 worktree 暂时保留，作为阶段实现与验收证据
 
 ## 剩余风险
 

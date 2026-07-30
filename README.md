@@ -5,8 +5,8 @@
 ## 项目状态
 
 - 已完成：微服务底座、Control Plane、双层记忆、Execution Runtime、全链路可观测
-- 当前阶段：Phase 6 `RAG 2.0` 已完成本地实施与验收，等待提交 / 合并
-- 后续方向：在 Phase 6 完成后演进到更高层的检索决策能力
+- 已完成：Phase 6 `RAG 2.0` 已实施、验收并合并到 `main`
+- 下一阶段：Phase 7 `智能对话引擎` 待建立正式规划包后启动
 
 ## 阅读路径
 
@@ -34,7 +34,7 @@
 1. 如果通过 agent 续接：先读 [AGENTS.md](AGENTS.md) 或 [CLAUDE.md](CLAUDE.md)
 2. [docs/context/CURRENT_HANDOFF.md](docs/context/CURRENT_HANDOFF.md)
 3. [docs/process/DEVELOPMENT_FLOW.md](docs/process/DEVELOPMENT_FLOW.md)
-4. [docs/phases/phase-06-rag-2.0/HANDOFF.md](docs/phases/phase-06-rag-2.0/HANDOFF.md)
+4. [docs/phases/phase-06-rag-2.0/HANDOFF.md](docs/phases/phase-06-rag-2.0/HANDOFF.md)（最近完成阶段；Phase 7 尚未启动）
 
 ### 我想看当前阶段设计细节
 

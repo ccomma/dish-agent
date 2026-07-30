@@ -14,16 +14,16 @@
    `docs/README.md`
 6. 只有在需要长期判断或后续阶段信息时，才继续读取 `DESIGN.md` 与 roadmap
 
-当前阶段：
-Phase 6 `RAG 2.0 — 多路召回与智能检索` 已完成 ADR-007 provider 防腐、Elasticsearch `match + knn`、M2c 生产索引合同实施及本地重新验收；用户已授权提交 / 推送，真实 ES 集群验证保留为环境项。
+当前状态：
+Phase 6 `RAG 2.0 — 多路召回与智能检索` 已完成实现、验收并合并到 `main`。ADR-007 provider 防腐、Elasticsearch `match + knn` 与 M2c 生产索引合同均已落地；真实 ES 集群验证保留为部署环境项。下一项正式工作是在独立 phase package 中规划 Phase 7，尚未进入实现。
 
 阶段目标：
 在不改变现有 `MemoryReadService` 对外契约的前提下，把检索基础设施升级为多路召回、级联重排、动态 TopK 与领域化 chunk 策略，并为后续 Agentic RAG 预留可复用底座。
 
 分支与提交策略：
-- 实现工作区：`.worktrees/phase-06-rag-2.0`，分支 `phase-06-rag-2.0`
-- 旧 planning 文档已提交并推送到 `main`（`aeef962`）；Phase 6 代码与最终 evidence 仍未提交
-- 本轮用户已明确授权提交和推送；不强推，合并仍需单独决定
+- Phase 6 实现分支：`phase-06-rag-2.0`，关键提交 `2b3c294`
+- `main` 合并提交：`8719696`（`merge: 完成阶段 6`）
+- Phase 分支与 `.worktrees/phase-06-rag-2.0` 暂时保留，作为阶段证据；不强推
 
 已完成范围：
 - `dish-memory` 并行多通道检索、500ms 单通道超时隔离、RRF、级联排序、动态 TopK、领域分块 / metadata 过滤、TTL 缓存和固定 query-set 评测
@@ -65,8 +65,8 @@ mvn test -pl dish-memory -am -s settings-test.xml -DfailIfNoTests=false
 ```
 
 下一步：
-1. 提交并推送当前 `phase-06-rag-2.0` 分支
-2. 若提供真实 ES 环境，再执行集群兼容性与生产参数调优；不得把当前无集群契约测试写成生产实测
+1. 若启动 Phase 7，先按 `PRD -> 技术设计 -> 测试计划 -> 实现计划 -> HANDOFF` 建立新的 phase package，再创建实现分支
+2. 若提供真实 ES 环境，执行集群兼容性、权限、TLS、alias 切换与 query-set 参数调优；不得把当前无集群契约测试写成生产实测
 
 上下文预算规则：
 默认只加载 handoff、开发流程和当前 phase 文档。除非出现命名冲突、阶段边界不清或历史决策矛盾，否则不要一次性读取全部技术设计与 ADR。

@@ -15,8 +15,8 @@
 | Phase 3 | 双层记忆与召回基础 | 已完成 | v2.2 |
 | Phase 4 | Execution Runtime 与回放 | 已完成 | v2.3 |
 | Phase 5 | 全链路可观测与 Trace Bridge | 已完成 | v2.4-v2.5 |
-| Phase 6 | RAG 2.0 | 当前规划 / 待实施 | v3.0 |
-| Phase 7 | 智能对话引擎 | 后续 | v3.5 |
+| Phase 6 | RAG 2.0 | 已完成 | v3.0 |
+| Phase 7 | 智能对话引擎 | 下一阶段 / 待规划 | v3.5 |
 | Phase 8 | 记忆系统升级 | 后续 | v3.5 |
 | Phase 9 | 多模态与知识图谱 | 远期 | v4.0 |
 | Phase 10 | 平台化与评测体系 | 远期 | v4.0+ |
@@ -136,7 +136,7 @@
 - Technical：`docs/technical/phase-05-observability-trace-bridge-technical-design.md`
 - Test：`docs/testing/phase-05-observability-trace-bridge-test-plan.md`
 
-## 当前阶段：Phase 6 — RAG 2.0
+## 已完成阶段：Phase 6 — RAG 2.0
 
 ### 阶段目标
 
@@ -178,11 +178,16 @@
 - `MemoryReadService` 调用方无感兼容
 - phase 分支、phase package 与 acceptance evidence 保持一致
 
+### 完成结果
+
+- Phase 6 实现与验收提交为 `2b3c294`，已通过 `8719696` 合并到 `main`
+- 真实 ES 集群兼容性、权限、TLS、alias 切换和参数调优属于部署环境验收，不阻塞本阶段关闭
+
 ### 下一阶段前置依赖
 
 Phase 7 或后续 Agentic RAG 相关工作，默认建立在 Phase 6 已提供的检索基础设施之上。
 
-## 后续阶段方向
+## 下一阶段与后续方向
 
 ### Phase 7: 智能对话引擎
 
