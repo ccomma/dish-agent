@@ -11,6 +11,22 @@
 
 进入实现前，必须先明确“指标如何采样”。没有固定样本、采样命令和记录口径的目标值，不能在 acceptance 中被写成已验证事实。
 
+## 证据路径约定
+
+当前 phase 的评测与验证证据统一归档到：
+
+- `docs/phases/phase-06-rag-2.0/ACCEPTANCE.md`：最终验收摘要与结论
+- `docs/phases/phase-06-rag-2.0/evidence/queries.md`：固定 query-set 与人工标注说明
+- `docs/phases/phase-06-rag-2.0/evidence/metrics-baseline.md`：实现前或迁移前的基线采样结果
+- `docs/phases/phase-06-rag-2.0/evidence/metrics-final.md`：收尾时的最终指标结果
+- `docs/phases/phase-06-rag-2.0/evidence/commands.md`：实际运行命令、环境前提与采样批次说明
+
+约束：
+
+- 若当前阶段开始时还没有完整评测资产，`M0` 至少要先建立这些路径与记录格式
+- `ACCEPTANCE.md` 只引用结论，不重复粘贴整份指标明细
+- 若 ES provider 未正式落地，需在 `metrics-final.md` 中显式区分“已验证能力”和“未启用能力”
+
 ## 测试范围
 
 ### 单元测试
@@ -44,6 +60,8 @@
 - FAQ 类文档
 - 覆盖精确匹配、模糊匹配、多跳需求的 query 集
 
+固定 query-set 与人工标注说明落在 `docs/phases/phase-06-rag-2.0/evidence/queries.md`。若实现初期尚未形成结构化数据文件，可先以 Markdown 表格记录 query、期望命中文档、相关性说明与样本来源。
+
 ### 指标采样口径
 
 - `Recall@K`、`MRR`、`NDCG@K`：基于固定 query-set 与人工标注相关文档集
@@ -51,6 +69,12 @@
 - `检索 P95`：基于主调用链路重复采样，而不是单次观察
 
 若当前阶段开始时还没有这些样本，应先把“基线采样脚手架 + 记录格式”纳入早期实现任务。
+
+采样结果记录要求：
+
+- 基线结果写入 `docs/phases/phase-06-rag-2.0/evidence/metrics-baseline.md`
+- 收尾结果写入 `docs/phases/phase-06-rag-2.0/evidence/metrics-final.md`
+- 所有命令、环境与批次说明写入 `docs/phases/phase-06-rag-2.0/evidence/commands.md`
 
 ### 外部依赖
 
@@ -73,7 +97,9 @@
 ## Ownership 回归重点
 
 - `dish-memory` 成为统一检索底座后，业务 Agent 不应继续维持独立主检索策略
+- `dish-memory` 成为统一检索底座后，业务 Agent 不应继续维持独立知识预热主链
 - `dish-agent-dish` 若仍保留本地上下文拼装逻辑，需验证它消费的是统一检索结果而不是平行检索链
+- 同一次请求默认只允许一个 canonical retrieval result；若有 reflection 重试，也必须是对同一共享检索底座的 retry
 - 当前 Phase 6 的 ownership 回归主目标以 `dish-agent-dish` 为代表性业务链；其他 Agent 只有在真正引入垂直知识检索后才需要补对应回归
 - `MemoryReadService` 契约稳定与业务问答主链兼容，需要同时覆盖 `dish-memory` 与 `dish-agent-dish`
 

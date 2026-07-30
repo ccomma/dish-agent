@@ -15,7 +15,12 @@ Phase 6 的任务不是直接做 Agentic RAG，而是先把未来会复用的检
 - `dish-memory` 持有控制面和记忆检索底座
 - `dish-agent-dish` 仍持有本地 `EmbeddingStore` 驱动的业务 RAG 检索路径
 
-如果不先收敛 ownership，Phase 6 很容易变成“底座升级了一套，但代表性业务链没有真正切到新底座”。
+除此之外，当前知识预热 / 入库链也存在双轨：
+
+- `dish-agent-dish` 仍通过本地 `rag/knowledge/*.md` + `RagKnowledgeLoader` 预热业务知识
+- `dish-memory` 已通过 `memory/knowledge/*.md` + 长期知识 bootstrap 维护共享检索底座
+
+如果不先收敛 ownership，Phase 6 很容易变成“底座升级了一套，但代表性业务链没有真正切到新底座，知识生命周期也仍然分裂”。
 
 ## 用户
 
@@ -45,6 +50,7 @@ Phase 6 的任务不是直接做 Agentic RAG，而是先把未来会复用的检
 4. 让知识切分和索引富化具备领域感知能力
 5. 收敛检索 ownership：由 `dish-memory` 成为餐饮知识检索的统一底座，业务 Agent 只保留调用和上下文消费职责
 6. 为性能和成本目标增加缓存与索引优化手段
+7. 收敛知识 ingestion ownership：让共享检索底座拥有可检索语料的 canonical 写入契约与 bootstrap / 导入路径
 
 ## 范围外
 
@@ -83,6 +89,7 @@ Phase 6 的任务不是直接做 Agentic RAG，而是先把未来会复用的检
 
 - 入库链路需识别不同文档类型
 - 分类型 chunk 策略与元数据富化要能被检索链路消费
+- 业务知识源若继续由业务模块维护，也必须通过统一 ingestion path 写入共享检索底座，而不是长期保留独立本地向量预热主链
 
 ### R4. 兼容性
 
@@ -92,9 +99,19 @@ Phase 6 的任务不是直接做 Agentic RAG，而是先把未来会复用的检
 ### R4a. Ownership 收敛
 
 - `dish-memory` 负责多通道召回、融合、重排、动态 TopK、chunk / metadata 检索能力的统一实现
-- `dish-agent-dish` 在本阶段结束时，不再继续拥有独立演进的“平行检索策略”
+- `dish-memory` 同时负责共享检索底座的 chunk / metadata schema、知识写入入口与 bootstrap / ingestion canonical path
+- `dish-agent-dish` 在本阶段结束时，不再继续拥有独立演进的“平行检索策略”或“独立知识预热主链”
 - 其他业务 Agent 若未来引入垂直知识检索，也应遵循同一 ownership 边界，而不是各自演进独立主检索底座
 - 若业务 Agent 暂时保留本地上下文组装或领域展示逻辑，也只能消费 `dish-memory` 提供的检索结果，而不是继续自持独立主检索底座
+- `rag/knowledge/*.md` 若继续存在，只能作为业务知识源输入；它们不再代表长期独立检索底座
+- `dish-agent-dish` 默认通过适配层消费 `MemoryReadResult`，不再另起第二套 retrieval DTO
+
+### R4b. 单请求单检索真相
+
+- 同一次请求默认只允许一个 canonical retrieval result
+- `dish-memory` 负责产出统一 retrieval result，`dish-agent-dish` 负责消费该结果并完成 prompt / context assembly 与回答生成
+- 若开启 reflection，可在同一主链内基于 query 扩写再次调用 `dish-memory` 重检索，但这属于 retry，而不是第二套检索真相
+- Gateway 若保留预取 memory，只能明确归类为 routing / preview 辅助读取，或作为业务主链首份统一 retrieval result 被下游显式复用；不能与业务回答主链竞争
 
 ### R5. 可演进性
 

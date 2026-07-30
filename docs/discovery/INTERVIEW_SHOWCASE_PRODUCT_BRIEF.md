@@ -1,12 +1,12 @@
 # Product Brief: dish-agent 面试展示版收敛
 
-> 状态：待消费
+> 状态：已部分消费（仅表达层）
 > 当前定位：上游探索输入
-> 使用规则：用于把 `dish-agent` 从“技术上已经有深度的 Agent 平台”收敛成“更能通过餐饮 SaaS / AI Agent 面试”的高说服力展示样板。它不是当前执行态文档，也不直接替代 roadmap、phase PRD、技术设计或 handoff。
+> 使用规则：用于把 `dish-agent` 从“技术上已经有深度的 Agent 平台”收敛成“更能通过餐饮 SaaS / AI Agent 面试”的高说服力展示样板。当前仅允许它影响 `docs/interview/`、`DESIGN.md` 与 roadmap 中的表达优先级；它不是当前执行态文档，也不直接替代 roadmap、phase PRD、技术设计或 handoff。
 
 ## Status
 
-待消费
+已部分消费（仅表达层）
 
 ## Evidence level
 
@@ -36,6 +36,21 @@
 4. 面试导向内容主要沉淀在 `docs/interview/`，不把个人求职上下文写进核心产品真相层
 5. 只有那些即使不考虑求职也成立的业务化表达，才回写到 `DESIGN.md` 或 roadmap
 
+## 当前吸收状态
+
+已被吸收的部分：
+
+- roadmap 中“优先业务样板”的表达优先级
+- `DESIGN.md` 中“业务闭环优先于 demo 漂亮”的表达方向
+- `docs/interview/` 中的面试材料组织方式
+
+尚未被吸收为当前 Phase 6 execution truth 的部分：
+
+- 当前 phase 的 owner 判定
+- 当前 phase 的技术契约
+- 当前 phase 的 acceptance 证据要求
+- 任何会改变 Phase 6 范围、契约或里程碑顺序的建议
+
 ## Boundaries
 
 - **包含**
@@ -49,6 +64,7 @@
   - 直接重写当前 phase PRD、技术设计或 handoff
   - 把所有未来方向都提升成短期必须执行内容
   - 把 Agentic RAG、多模态、GraphRAG 等未来方向伪装成已完成能力
+  - 把 owner / ingestion / evidence-path 的执行决策从正式 phase 文档手里拿走
 
 ## Success signals
 
@@ -72,4 +88,4 @@
 
 ## Recommended next workflow
 
-documentation and planning workflow
+Phase 6 完成并产出真实检索证据后，再继续消费到 `docs/interview/` 与展示话术；在此之前保持为表达层输入，不继续上推到当前 phase 的正式 execution truth。

@@ -17,8 +17,8 @@ Phase 6 `RAG 2.0 — 多路召回与智能检索`
 
 分支与提交策略：
 - 目标分支：`phase-06-rag-2.0`
-- 当前仓库尚未创建该分支，且工作区仍有未提交改动
-- 进入实现前先完成当前文档与重构改动的工作区收敛，再从稳定状态创建 phase 分支
+- 当前仓库尚未创建该分支；进入实现前先基于当前稳定状态创建 phase 分支
+- `M0` 结束前，不把 owner / ingestion / evidence-path 仍未收敛的实现尝试写成已进入 Phase 6 主链
 
 当前范围：
 - BM25 通道与向量通道并行召回
@@ -27,7 +27,7 @@ Phase 6 `RAG 2.0 — 多路召回与智能检索`
 - 动态 TopK
 - 餐饮领域 chunk 策略与元数据富化
 - 检索缓存与向量索引优化
-- `dish-agent-dish` 业务 RAG 主链对统一检索底座的收敛
+- `dish-agent-dish` 业务 RAG 主链与知识 ingestion 入口对统一检索底座的收敛
 
 非范围：
 - Agentic RAG 三层自主检索
@@ -46,6 +46,7 @@ Phase 6 `RAG 2.0 — 多路召回与智能检索`
 文件归属与避免项：
 - 本 handoff 只维护 Phase 6 的操作边界，不重复设计论证
 - `docs/discovery/PRODUCT_BRIEF.md` 与 `docs/discovery/AGENTIC_RAG_DESIGN.md` 是未来方向输入，不能替代当前 phase 文档
+- `docs/discovery/INTERVIEW_SHOWCASE_PRODUCT_BRIEF.md` 只影响 `docs/interview/` 与表达优先级，不直接决定当前 phase 的 owner / contract / acceptance truth
 
 验证命令：
 ```bash
@@ -55,10 +56,10 @@ mvn compile -pl dish-common,dish-control-api,dish-memory,dish-planner,dish-polic
 ```
 
 下一步：
-1. 完成当前工作区状态收敛，并创建 `phase-06-rag-2.0` 分支
-2. 从 `IMPLEMENTATION_PLAN.md` 的 `M0` 开始：先确认 ownership、评测口径与 ES decision gate
+1. 从当前稳定状态创建 `phase-06-rag-2.0` 分支
+2. 从 `IMPLEMENTATION_PLAN.md` 的 `M0` 开始：先确认 canonical owner、知识 ingestion cutover、单请求单检索真相、评测口径与 ES decision gate
 3. 建立 `RetrievalChannel` 抽象与双路召回编排边界
-4. 为 `MemoryReadService` 的兼容改造与 `dish-agent-dish` 接入收敛补齐回归测试
+4. 为 `MemoryReadService` 的兼容改造、`dish-agent-dish` 对统一 retrieval result 的消费，以及本地知识预热链收口补齐回归测试
 5. 在实现过程中持续把 acceptance 指标采样路径与真实结果写回 `ACCEPTANCE.md`
 
 上下文预算规则：

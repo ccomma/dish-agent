@@ -29,8 +29,10 @@ query
 
 - `dish-memory` 已经拥有记忆检索编排能力，是控制面与共享检索底座的自然落点
 - `dish-agent-dish` 仍保留本地 `EmbeddingStore` 驱动的业务 RAG 检索实现
+- `dish-agent-dish` 仍通过本地 `rag/knowledge/*.md` 与 `RagKnowledgeLoader` 维护一条业务知识预热链
+- Gateway 在编排阶段已通过 `MemoryReadService` 预取 memory，但 `dish-agent-dish` 当前并未显式复用该结果
 
-如果不先明确边界，Phase 6 很容易演变成“双套检索主链并行维护”。
+如果不先明确边界，Phase 6 很容易演变成“双套检索主链 + 双套知识预热链 + 单请求双检索真相”并行维护。
 
 ## 架构范围
 
@@ -72,6 +74,19 @@ query
 1. 检索基础设施职责止于“返回统一 retrieval result”，不直接侵入业务 Agent 的提示词拼装与回答生成。
 2. 业务 Agent 可以保留 query 组装和上下文消费，但不再长期拥有独立主检索路径。
 
+### 单请求单检索真相
+
+Phase 6 默认采用“单请求一个 canonical retrieval result”的执行语义：
+
+1. `dish-memory` 负责产生统一 retrieval result。
+2. `dish-agent-dish` 默认消费这份统一结果完成 context assembly / generation。
+3. 若启用 reflection，允许在同一主链内基于 query 扩写再次调用 `dish-memory` 重检索；这属于 retry，不形成第二套 retrieval truth。
+4. Gateway 侧若继续保留 memory 预取，必须在实现中二选一：
+   - 明确降级为 routing / preview 辅助读取，不与业务回答主链竞争；
+   - 或作为业务主链的首份统一 retrieval result，被下游显式复用。
+
+不允许继续保持“Gateway 先读一遍，业务 Agent 本地再检索一遍且两者互不约束”的状态。
+
 ## Ownership 设计
 
 ### Canonical owner
@@ -83,6 +98,7 @@ Phase 6 完成后，餐饮知识检索底座的 canonical owner 是 `dish-memory
 - 粗排 / 精排 / 动态 TopK
 - chunk 类型与 metadata 驱动的检索能力
 - 检索缓存、索引优化与质量评测口径
+- 知识写入入口与 bootstrap / ingestion canonical path
 
 ### Business-agent responsibilities
 
@@ -101,8 +117,10 @@ Phase 6 默认采用“统一底座 + 渐进迁移”的收敛策略：
 
 1. `dish-memory` 先成为双路召回、融合、重排、动态 TopK 的统一实现落点
 2. `dish-agent-dish` 的业务 RAG 主链在本阶段内完成对统一检索底座的接入或明确迁移适配层
-3. 若短期内仍保留本地上下文组装代码，也只能消费统一检索结果，不再维持独立检索主路径
-4. 其他业务 Agent 若后续新增垂直知识检索能力，应直接接入这条统一主链，而不是复制一套本地 retrieval stack
+3. `dish-agent-dish` 当前的本地知识预热链不作为长期并行机制保留；`rag/knowledge/*.md` 若继续存在，只能作为业务知识源输入，由统一 ingestion path 吸收
+4. `dish-agent-dish` 默认通过适配层消费 `MemoryReadResult`，不再为业务回答主链另起第二套 retrieval DTO
+5. 若短期内仍保留本地上下文组装代码，也只能消费统一检索结果，不再维持独立检索主路径
+6. 其他业务 Agent 若后续新增垂直知识检索能力，应直接接入这条统一主链，而不是复制一套本地 retrieval stack
 
 ### 1. 召回通道抽象
 
@@ -233,6 +251,10 @@ Phase 6 需要同时明确“谁负责生成可检索语料”与“谁负责消
 - chunk 规则和 metadata 契约由统一检索底座定义
 - 具体知识预热或导入流程可以由业务模块触发，但最终写入和检索消费契约必须与 `dish-memory` 对齐
 - 若业务 Agent 仍保留本地知识预热工具，其产物也必须映射到统一的 chunk / metadata 约束
+- `RagKnowledgeLoader` 只允许作为迁移期输入适配器存在，不作为 Phase 6 收尾后的长期并行知识底座
+- `MemoryKnowledgeBootstrap` 继续承担平台级 / 共享知识 bootstrap 入口
+- 业务知识源若仍由业务模块维护，必须通过统一 ingestion 入口写入 `dish-memory`；业务模块不再直接向本地 `EmbeddingStore` 预热主链
+- Phase 6 收尾后的目标形态是“业务维护知识源 + 统一 ingestion 入口 + dish-memory canonical retrieval owner”，而不是让 `MemoryKnowledgeBootstrap` 和 `RagKnowledgeLoader` 各自维护一套长期主链
 
 ## 缓存与性能设计
 
@@ -255,10 +277,11 @@ Phase 6 需要同时明确“谁负责生成可检索语料”与“谁负责消
 ## 兼容性与降级
 
 1. `MemoryReadService` 对外接口不变
-2. 若 BM25 通道异常，系统可退化为向量单路
-3. 若精排异常，系统可退化为粗排或融合结果
-4. 若动态 TopK 决策失败，系统可退化为固定 K
-5. 若业务 Agent 迁移尚未完全结束，应通过适配层消费统一检索结果，而不是长期保留平行主检索链
+2. `dish-agent-dish` 的统一接入默认通过适配层消费 `MemoryReadResult`
+3. 若 BM25 通道异常，系统可退化为向量单路
+4. 若精排异常，系统可退化为粗排或融合结果
+5. 若动态 TopK 决策失败，系统可退化为固定 K
+6. 若业务 Agent 迁移尚未完全结束，应通过适配层消费统一检索结果，而不是长期保留平行主检索链
 
 ## 测试与验证关注点
 
@@ -266,6 +289,7 @@ Phase 6 需要同时明确“谁负责生成可检索语料”与“谁负责消
 2. 链路延迟：双路、重排、缓存开启后的 P95
 3. 兼容性：现有调用方行为不崩
 4. 故障降级：ES 不可用、精排不可用、缓存不可用时的回退
+5. ownership 回归：不再同时保留“双套检索主链”“双套知识预热主链”或“单请求双检索真相”
 
 ## 与后续阶段的关系
 

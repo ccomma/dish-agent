@@ -16,11 +16,14 @@
 
 - 确认 `dish-memory` 是 Phase 6 的 canonical retrieval owner
 - 明确 `dish-agent-dish` 从本地检索链迁移到统一检索底座的接入策略
+- 明确 `dish-agent-dish` 默认通过适配层消费 `MemoryReadResult`
+- 明确 `dish-agent-dish` 本地知识预热链的 cutover：`RagKnowledgeLoader` 不再作为长期并行机制保留，业务知识源统一通过 canonical ingestion path 写入 `dish-memory`
+- 明确单请求单检索真相：Gateway 预取 memory 是 routing / preview 辅助读取，还是业务主链首份统一 retrieval result；不得继续与业务回答主链并行竞争
 - 明确指标基线采样、记录格式和 acceptance 证据路径
 - 把 Elasticsearch 写成带 fallback 的 decision gate，而不是默认既成事实
 
 完成信号：
-- PRD / 技术设计 / 测试计划对 ownership、指标口径和 ES 决策门表述一致
+- PRD / 技术设计 / 测试计划对 ownership、ingestion、单请求单检索真相、指标口径和 ES 决策门表述一致
 - 实现阶段不再需要临时重新解释“Phase 6 到底要升级哪条主链”
 
 ### M1. 建立可扩展召回骨架
@@ -72,10 +75,13 @@
 - 抽取并写入领域元数据
 - 支持按元数据过滤检索
 - 完成 `dish-agent-dish` 业务 RAG 主链对统一检索底座的接入或适配层收敛
+- 完成业务知识源到 canonical ingestion path 的映射，停止把本地知识预热链当作长期并行主链
 
 完成信号：
 - 知识入库链路支持按类型处理
 - 检索层可消费元数据约束
+- 业务主链与知识主链都不再保留长期并行检索底座
+- 业务回答主链通过适配层消费统一 retrieval result，而不是继续自持本地检索 DTO / 检索入口
 
 ### M5. 落缓存、索引优化与评测闭环
 
@@ -85,6 +91,7 @@
 - Milvus 索引参数与分区策略优化
 - 离线评测与性能采样脚手架
 - 补齐 acceptance 所需的命令、结果采样方式与指标口径
+- 把 query-set、基线结果、最终结果和命令记录写入 phase evidence 路径
 
 完成信号：
 - 可稳定运行最小验证链路
