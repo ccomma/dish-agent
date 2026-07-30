@@ -7,6 +7,7 @@
 以下文档属于当前或最近一次正式 phase planning 产出的 `technical-design`，默认可作为实现前的正式技术契约读取：
 
 - [phase-06-rag-technical-design.md](phase-06-rag-technical-design.md)
+- [elasticsearch-long-term-index-contract.md](elasticsearch-long-term-index-contract.md)：Phase 6 ES 物理索引、mapping、template、alias、bootstrap 与迁移的执行合同
 
 这些文档负责：
 

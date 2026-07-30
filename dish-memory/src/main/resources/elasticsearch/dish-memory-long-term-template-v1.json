@@ -1,0 +1,55 @@
+{
+  "index_patterns": ["dish-memory-long-term-v001-*"],
+  "priority": 500,
+  "version": 1,
+  "_meta": {
+    "owner": "dish-memory",
+    "schema_version": 1,
+    "embedding_model": "hash-embedding",
+    "embedding_dimension": 128
+  },
+  "template": {
+    "settings": {
+      "number_of_replicas": 1,
+      "number_of_shards": 1,
+      "refresh_interval": "5s"
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "entryId": { "type": "keyword" },
+        "tenantId": { "type": "keyword" },
+        "sessionId": { "type": "keyword" },
+        "memoryType": { "type": "keyword" },
+        "memoryLayer": { "type": "keyword" },
+        "documentType": { "type": "keyword" },
+        "content": {
+          "type": "text",
+          "analyzer": "standard",
+          "search_analyzer": "standard"
+        },
+        "embedding": {
+          "type": "dense_vector",
+          "dims": 128,
+          "index": true,
+          "similarity": "cosine",
+          "index_options": {
+            "type": "hnsw",
+            "m": 16,
+            "ef_construction": 100
+          }
+        },
+        "metadata": { "type": "flattened", "depth_limit": 20 },
+        "traceId": { "type": "keyword" },
+        "createdAt": {
+          "type": "date",
+          "format": "strict_date_optional_time||epoch_millis"
+        },
+        "sequence": { "type": "long" },
+        "schemaVersion": { "type": "integer" },
+        "embeddingModel": { "type": "keyword" },
+        "embeddingDimension": { "type": "integer" }
+      }
+    }
+  }
+}

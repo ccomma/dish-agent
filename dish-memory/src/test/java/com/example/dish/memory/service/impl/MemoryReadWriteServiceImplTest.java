@@ -7,6 +7,8 @@ import com.example.dish.control.memory.model.MemoryTimelineRequest;
 import com.example.dish.control.memory.model.MemoryTimelineResult;
 import com.example.dish.control.memory.model.MemoryWriteRequest;
 import com.example.dish.memory.model.MemoryEntry;
+import com.example.dish.memory.knowledge.CanonicalKnowledgeIndexService;
+import com.example.dish.memory.knowledge.portable.PortableHybridKnowledgeAdapter;
 import com.example.dish.memory.storage.LongTermMemoryDocumentAssembler;
 import com.example.dish.memory.storage.LongTermMemoryProviderRuntime;
 import com.example.dish.memory.storage.MemoryEntryStorage;
@@ -232,6 +234,35 @@ class MemoryReadWriteServiceImplTest {
     }
 
     @Test
+    void shouldFuseVectorAndBm25SourcesForLongTermKnowledge() throws Exception {
+        MemoryWriteServiceImpl writeService = newWriteService();
+        MemoryReadServiceImpl readService = newReadService();
+
+        writeService.write(new MemoryWriteRequest(
+                "GLOBAL",
+                "KNOWLEDGE_BOOTSTRAP",
+                MemoryLayer.LONG_TERM_KNOWLEDGE,
+                "menu",
+                "宫保鸡丁包含鸡肉和花生。",
+                Map.of("documentType", "menu"),
+                "trace-knowledge"
+        ));
+
+        MemoryReadResult result = readService.read(new MemoryReadRequest(
+                "STORE-5",
+                "SESSION-5",
+                "宫保鸡丁",
+                List.of(MemoryLayer.LONG_TERM_KNOWLEDGE),
+                5,
+                "trace-read"
+        ));
+
+        Assertions.assertTrue(result.hit());
+        Assertions.assertTrue(result.source().contains("inmemory-long-term"));
+        Assertions.assertTrue(result.source().contains("inmemory-bm25"));
+    }
+
+    @Test
     void shouldRetrieveHybridResultsAcrossLayers() throws Exception {
         MemoryWriteServiceImpl writeService = newWriteService();
         MemoryReadServiceImpl readService = newReadService();
@@ -385,8 +416,11 @@ class MemoryReadWriteServiceImplTest {
 
     private MemoryWriteServiceImpl newWriteService() throws Exception {
         MemoryWriteServiceImpl service = new MemoryWriteServiceImpl();
-        inject(service, "longTermMemoryVectorStore", longTermMemoryVectorStore);
+        PortableHybridKnowledgeAdapter adapter = portableAdapter();
+        inject(service, "canonicalKnowledgeIndexService",
+                new CanonicalKnowledgeIndexService(adapter, new LongTermMemoryDocumentAssembler()));
         inject(service, "memoryEntryStorage", memoryEntryStorage);
+        inject(service, "retrievalResultCache", new com.example.dish.memory.retrieval.RetrievalResultCache());
         return service;
     }
 
@@ -395,13 +429,23 @@ class MemoryReadWriteServiceImplTest {
         com.example.dish.memory.retrieval.MemoryRetrievalEngine engine = new com.example.dish.memory.retrieval.MemoryRetrievalEngine();
         MemoryTimelineQueryStorage timelineQueryStorage = new MemoryTimelineQueryStorage();
         MemoryVectorIndexStorage memoryVectorIndexStorage = new MemoryVectorIndexStorage();
-        inject(engine, "longTermMemoryVectorStore", longTermMemoryVectorStore);
+        inject(engine, "hybridKnowledgeRetrievalPort", portableAdapter());
         inject(timelineQueryStorage, "memoryEntryStorage", memoryEntryStorage);
         inject(engine, "memoryTimelineQueryStorage", timelineQueryStorage);
         inject(engine, "memoryVectorIndexStorage", memoryVectorIndexStorage);
         inject(engine, "memoryRetrievalResultAssembler", new com.example.dish.memory.retrieval.MemoryRetrievalResultAssembler());
+        inject(engine, "retrievalResultCache", new com.example.dish.memory.retrieval.RetrievalResultCache());
         inject(service, "memoryRetrievalEngine", engine);
         return service;
+    }
+
+    private PortableHybridKnowledgeAdapter portableAdapter() {
+        return new PortableHybridKnowledgeAdapter(
+                longTermMemoryVectorStore,
+                new com.example.dish.memory.retrieval.RetrievalChannelOrchestrator(List.of(
+                        new com.example.dish.memory.retrieval.VectorRetrievalChannel(longTermMemoryVectorStore),
+                        new com.example.dish.memory.retrieval.Bm25RetrievalChannel(longTermMemoryVectorStore)
+                )));
     }
 
     private MemoryTimelineServiceImpl newTimelineService() throws Exception {

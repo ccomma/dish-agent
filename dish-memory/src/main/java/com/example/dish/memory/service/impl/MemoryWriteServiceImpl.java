@@ -3,7 +3,8 @@ package com.example.dish.memory.service.impl;
 import com.example.dish.control.memory.model.MemoryWriteRequest;
 import com.example.dish.control.memory.service.MemoryWriteService;
 import com.example.dish.memory.storage.MemoryEntryStorage;
-import com.example.dish.memory.storage.LongTermMemoryVectorStore;
+import com.example.dish.memory.knowledge.CanonicalKnowledgeIndexService;
+import com.example.dish.memory.retrieval.RetrievalResultCache;
 import com.example.dish.common.telemetry.DubboProviderSpan;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.dubbo.config.annotation.DubboService;
@@ -20,10 +21,13 @@ import org.springframework.stereotype.Service;
 public class MemoryWriteServiceImpl implements MemoryWriteService {
 
     @Autowired(required = false)
-    private LongTermMemoryVectorStore longTermMemoryVectorStore;
+    private CanonicalKnowledgeIndexService canonicalKnowledgeIndexService;
 
     @Autowired
     private MemoryEntryStorage memoryEntryStorage;
+
+    @Autowired
+    private RetrievalResultCache retrievalResultCache;
 
     @Override
     @DubboProviderSpan("memory.write")
@@ -39,10 +43,10 @@ public class MemoryWriteServiceImpl implements MemoryWriteService {
 
         // 2. 长期知识先写入向量库，保证后续语义召回可用。
         if (request.memoryLayer() == com.example.dish.control.memory.model.MemoryLayer.LONG_TERM_KNOWLEDGE) {
-            if (longTermMemoryVectorStore == null) {
+            if (canonicalKnowledgeIndexService == null) {
                 return false;
             }
-            longTermMemoryVectorStore.index(request);
+            canonicalKnowledgeIndexService.index(request);
         }
 
         // 3. 所有记忆统一进入时间线存储，供控制台和短期召回查询。
@@ -55,6 +59,8 @@ public class MemoryWriteServiceImpl implements MemoryWriteService {
                 request.metadata(),
                 request.traceId()
         );
+        // 4. 写入成功后清理短时检索缓存，避免同一租户的后续读到旧知识快照。
+        retrievalResultCache.invalidateAll();
         return true;
     }
 }

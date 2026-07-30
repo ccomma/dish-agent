@@ -5,7 +5,7 @@
 ## 项目状态
 
 - 已完成：微服务底座、Control Plane、双层记忆、Execution Runtime、全链路可观测
-- 当前阶段：Phase 6 `RAG 2.0`
+- 当前阶段：Phase 6 `RAG 2.0` 已完成本地实施与验收，等待提交 / 合并
 - 后续方向：在 Phase 6 完成后演进到更高层的检索决策能力
 
 ## 阅读路径
@@ -40,6 +40,7 @@
 
 - [docs/prd/phase-06-rag-2.0.md](docs/prd/phase-06-rag-2.0.md)
 - [docs/technical/phase-06-rag-technical-design.md](docs/technical/phase-06-rag-technical-design.md)
+- [docs/technical/elasticsearch-long-term-index-contract.md](docs/technical/elasticsearch-long-term-index-contract.md)
 - [docs/testing/phase-06-rag-2.0-test-plan.md](docs/testing/phase-06-rag-2.0-test-plan.md)
 - [docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md](docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md)
 - [docs/phases/phase-06-rag-2.0/ACCEPTANCE.md](docs/phases/phase-06-rag-2.0/ACCEPTANCE.md)
@@ -82,6 +83,22 @@ HTTP / Dashboard
 5. 追踪规范统一为 HTTP `X-Trace-Id`、Dubbo attachment `traceId`、日志 `traceId=%X{traceId}`。
 
 ## 本地开发
+
+### 长期知识检索 provider
+
+默认 `MEMORY_LONG_TERM_SEARCH_PROVIDER=portable`：InMemory / Milvus dense 通道与 canonical BM25 在应用层 RRF 融合。切换为 `elasticsearch` 后，`dish-memory` 使用单次 ES `match + knn` 混合请求，不依赖 ES 原生 RRF：
+
+```bash
+MEMORY_LONG_TERM_SEARCH_PROVIDER=elasticsearch \
+ELASTICSEARCH_BASE_URL=https://elasticsearch:9200 \
+ELASTICSEARCH_CA_CERTIFICATE=/etc/dish-agent/certs/elasticsearch-ca.crt \
+MEMORY_ELASTICSEARCH_READ_ALIAS=dish-memory-long-term-read \
+MEMORY_ELASTICSEARCH_WRITE_ALIAS=dish-memory-long-term-write \
+MEMORY_ELASTICSEARCH_BOOTSTRAP_MODE=validate \
+mvn spring-boot:run -pl dish-memory -s settings-test.xml
+```
+
+生产环境先按 [Elasticsearch 长期知识索引契约](docs/technical/elasticsearch-long-term-index-contract.md) 安装 template 并创建物理索引与别名，再配置 API key 或 basic auth、CA、analyzer 以及 `k` / `num_candidates` / boost。`validate` 为生产默认；`create-or-validate` 仅用于本地或演示环境。当前仓库测试证明 template、bootstrap 与 adapter 契约，不代表真实集群性能结论。
 
 ### 环境要求
 
@@ -131,6 +148,7 @@ dish-agent/
 ## 相关文档
 
 - [docs/adr/ADR-003-multi-recall-fusion.md](docs/adr/ADR-003-multi-recall-fusion.md)
+- [docs/adr/ADR-007-search-provider-anti-corruption-and-elasticsearch-hybrid.md](docs/adr/ADR-007-search-provider-anti-corruption-and-elasticsearch-hybrid.md)
 - [docs/adr/ADR-006-agentic-rag.md](docs/adr/ADR-006-agentic-rag.md)
 - [docs/PERFORMANCE_OPTIMIZATION.md](docs/PERFORMANCE_OPTIMIZATION.md)
 - [ops/observability/README.md](ops/observability/README.md)

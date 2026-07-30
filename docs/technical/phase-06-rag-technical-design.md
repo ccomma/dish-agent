@@ -30,7 +30,7 @@ query
 - `dish-memory` 已经拥有记忆检索编排能力，是控制面与共享检索底座的自然落点
 - `dish-agent-dish` 仍保留本地 `EmbeddingStore` 驱动的业务 RAG 检索实现
 - `dish-agent-dish` 仍通过本地 `rag/knowledge/*.md` 与 `RagKnowledgeLoader` 维护一条业务知识预热链
-- Gateway 在编排阶段已通过 `MemoryReadService` 预取 memory，但 `dish-agent-dish` 当前并未显式复用该结果
+- 阶段开始前，Gateway 已通过 `MemoryReadService` 预取 memory，而 `dish-agent-dish` 仍另行执行本地检索，二者语义没有明确分工
 
 如果不先明确边界，Phase 6 很容易演变成“双套检索主链 + 双套知识预热链 + 单请求双检索真相”并行维护。
 
@@ -44,6 +44,7 @@ query
 - 粗排 + 精排 + 动态 TopK
 - 领域化 chunk 和 metadata 富化
 - 缓存与向量索引优化
+- 检索 provider 防腐 seam 与 Elasticsearch `match + knn` adapter
 - `dish-agent-dish` 业务 RAG 主链对统一检索底座的收敛路径
 
 ### 范围外
@@ -81,9 +82,8 @@ Phase 6 默认采用“单请求一个 canonical retrieval result”的执行语
 1. `dish-memory` 负责产生统一 retrieval result。
 2. `dish-agent-dish` 默认消费这份统一结果完成 context assembly / generation。
 3. 若启用 reflection，允许在同一主链内基于 query 扩写再次调用 `dish-memory` 重检索；这属于 retry，不形成第二套 retrieval truth。
-4. Gateway 侧若继续保留 memory 预取，必须在实现中二选一：
-   - 明确降级为 routing / preview 辅助读取，不与业务回答主链竞争；
-   - 或作为业务主链的首份统一 retrieval result，被下游显式复用。
+4. Gateway 侧 memory 预取固定为 routing / preview 辅助读取，只服务控制面编排，不进入业务回答提示词。
+5. `dish-agent-dish` 针对当前业务 query 调用 `dish-memory` 读取 `LONG_TERM_KNOWLEDGE`；reflection 扩写 query 后再次调用同一服务，以扩写后的 query 生成新的 canonical retrieval result。
 
 不允许继续保持“Gateway 先读一遍，业务 Agent 本地再检索一遍且两者互不约束”的状态。
 
@@ -148,23 +148,46 @@ public interface RetrievalChannel {
 编排层职责：
 
 1. 并行调用通道
-2. 处理超时与异常
+2. 以单通道超时隔离慢通道，并保留其他成功通道的结果
 3. 对结果去重
 4. 将结果交给融合层
 
 该编排层应位于 `dish-memory` 的检索底座内，而不是重新分散到业务 Agent 模块。
 
-### 2a. BM25 Provider 决策门
+### 2a. Provider 防腐 seam
 
-Phase 6 当前把 Elasticsearch 视为 BM25 主方案候选，而不是无条件接受的既成事实。
+检索主链不得直接依赖 Elasticsearch、Milvus 或 LangChain4j `EmbeddingStore`。`dish-memory` 内部只定义两个深 interface：
 
-进入正式实现后，应尽早完成一个显式决策门：
+```java
+interface KnowledgeIndexPort {
+    void upsert(List<LongTermMemoryDocument> documents);
+}
+interface HybridKnowledgeRetrievalPort {
+    List<KnowledgeSearchHit> search(KnowledgeSearchQuery query);
+}
+```
 
-1. ES 接入复杂度是否与本阶段收益匹配
-2. 索引初始化、测试环境与本地验证是否足够可控
-3. 当 ES 暂不可接受时，是否切换为“保留 BM25 通道接口 + 暂不落生产级 provider”的阶段性方案
+- `PortableHybridKnowledgeAdapter` 在内部封装 InMemory / Milvus dense adapter、canonical catalog BM25、并行与应用层 RRF。
+- `ElasticsearchHybridKnowledgeAdapter` 通过 write alias 批量写入、通过 read alias 执行 `match + knn`；template、物理索引和 alias 生命周期由 `ElasticsearchIndexBootstrap` 按 mode 管理或校验。
+- `MemoryWriteServiceImpl` 通过 `CanonicalKnowledgeIndexService` 依赖 `KnowledgeIndexPort`，`MemoryRetrievalEngine` 只依赖 `HybridKnowledgeRetrievalPort`。
+- `KnowledgeSearchQuery` / `KnowledgeSearchHit` 不包含 provider DTO；最终 score 统一表示已经融合的 relevance。
 
-也就是说，Phase 6 必须保证“多通道架构可成立”，但不要求在任何代价下把 ES 强行落满。
+### 2b. Elasticsearch 混合检索
+
+ES 模式不依赖原生 RRF。一次 `_search` 同时包含：
+
+1. 标准 `match` query，使用 ES 原生 BM25。
+2. 顶层 `knn`，检索 `dense_vector`。
+3. 对 match 与 knn 使用可配置 boost，由 ES 对两个 `_score` 求和排序。
+4. tenant、memory layer 与 metadata 约束分别进入 lexical query filter 和 kNN pre-filter。
+
+ES hybrid adapter 已返回融合后的单一排名，因此编排器不再对其重复执行 RRF。`RrfFusion` 仅用于 InMemory / Milvus 等由多个独立 channel 形成的排名集合。
+
+Elasticsearch 不直接暴露物理索引给应用：查询固定走 `dish-memory-long-term-read`，写入固定走 `dish-memory-long-term-write`。物理索引使用 `dish-memory-long-term-vNNN-GGGGGG` 命名，每个 schema template 只匹配自身版本，并固定 strict mapping、embedding model / dimension 和基础 settings。生产启动只校验合同，本地 / 演示可显式开启自动初始化。完整执行合同见 `docs/technical/elasticsearch-long-term-index-contract.md`。
+
+### 2c. 评分语义
+
+portable adapter 的 RRF score 被映射为 `KnowledgeSearchHit.relevanceScore`；ES adapter 则按本次结果的最高 combined `_score` 归一到 `[0,1]`。长期知识进入 `MemoryRetrievalEngine` 后不再被当作 `vectorScore` 重新执行 `keywordWeight * keyword + vectorWeight * score`，避免重复融合和 provider 分数量纲泄漏。
 
 ### 3. 融合策略
 
@@ -270,18 +293,21 @@ Phase 6 需要同时明确“谁负责生成可检索语料”与“谁负责消
 
 ### 向量索引优化
 
-- 继续以 Milvus 为主
-- Phase 6 内只做与当前数据量匹配的参数与分区优化
-- 不在本阶段引入新的向量数据库类型
+- `inmemory` 用于本地开发与可重复单元测试
+- `milvus` 作为独立 dense vector adapter
+- `elasticsearch` 作为统一 lexical + dense vector adapter，使用 `dense_vector` approximate kNN
+- embedding model、维度与索引 mapping 必须作为同一版本契约管理
+- 外部 provider 失败不得静默形成实例私有的长期 memory truth
 
 ## 兼容性与降级
 
 1. `MemoryReadService` 对外接口不变
 2. `dish-agent-dish` 的统一接入默认通过适配层消费 `MemoryReadResult`
-3. 若 BM25 通道异常，系统可退化为向量单路
-4. 若精排异常，系统可退化为粗排或融合结果
-5. 若动态 TopK 决策失败，系统可退化为固定 K
-6. 若业务 Agent 迁移尚未完全结束，应通过适配层消费统一检索结果，而不是长期保留平行主检索链
+3. 非 ES 双路模式下，BM25 通道异常可退化为向量单路
+4. ES hybrid 模式故障时显式返回通道降级结果并记录 provider 错误；不静默把生产 truth 切到实例内存
+5. 若精排异常，系统可退化为粗排或融合结果
+6. 若动态 TopK 决策失败，系统可退化为固定 K
+7. 若业务 Agent 迁移尚未完全结束，应通过适配层消费统一检索结果，而不是长期保留平行主检索链
 
 ## 测试与验证关注点
 

@@ -41,3 +41,8 @@
 - 系统需要从“单路向量”演进到“多路召回 + 统一融合 + 级联重排”的架构方向
 - provider 决策、运维成本和验证门槛不能在 ADR 层假装已解决，必须留给当前 phase 文档和 acceptance 证据确认
 - 需要持续的召回效果评估和权重调优，但具体基线与目标值以 phase-level 评测资产为准
+
+## 后续决策
+
+Provider 防腐 seam、Elasticsearch `match + knn` 与应用层 RRF 的适用边界由
+`ADR-007-search-provider-anti-corruption-and-elasticsearch-hybrid.md` 固化。

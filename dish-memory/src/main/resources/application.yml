@@ -35,8 +35,14 @@ memory:
     candidate-fetch-size: ${MEMORY_RETRIEVAL_CANDIDATE_FETCH_SIZE:200}
     keyword-weight: ${MEMORY_RETRIEVAL_KEYWORD_WEIGHT:0.45}
     vector-weight: ${MEMORY_RETRIEVAL_VECTOR_WEIGHT:0.55}
+    channel-timeout-ms: ${MEMORY_RETRIEVAL_CHANNEL_TIMEOUT_MS:500}
+    result-cache:
+      ttl-ms: ${MEMORY_RETRIEVAL_RESULT_CACHE_TTL_MS:30000}
   long-term:
-    provider: ${MEMORY_LONG_TERM_PROVIDER:inmemory}
+    # portable: Milvus/InMemory dense + application RRF; elasticsearch: one match + knn request
+    search-provider: ${MEMORY_LONG_TERM_SEARCH_PROVIDER:portable}
+    dense-provider: ${MEMORY_LONG_TERM_DENSE_PROVIDER:${MEMORY_LONG_TERM_PROVIDER:inmemory}}
+    fallback-to-inmemory-enabled: ${MEMORY_LONG_TERM_FALLBACK_TO_INMEMORY_ENABLED:false}
     embedding-provider: ${MEMORY_LONG_TERM_EMBEDDING_PROVIDER:hash}
     min-score: ${MEMORY_LONG_TERM_MIN_SCORE:0.12}
     bootstrap:
@@ -46,6 +52,27 @@ memory:
       host: ${MILVUS_HOST:localhost}
       port: ${MILVUS_PORT:19530}
       collection: ${MEMORY_MILVUS_COLLECTION:dish_memory_long_term}
+    elasticsearch:
+      base-url: ${ELASTICSEARCH_BASE_URL:http://localhost:9200}
+      connect-timeout: ${ELASTICSEARCH_CONNECT_TIMEOUT:2s}
+      read-timeout: ${ELASTICSEARCH_READ_TIMEOUT:3s}
+      ca-certificate: ${ELASTICSEARCH_CA_CERTIFICATE:}
+      template-name: ${MEMORY_ELASTICSEARCH_TEMPLATE_NAME:dish-memory-long-term-template-v1}
+      index-pattern: ${MEMORY_ELASTICSEARCH_INDEX_PATTERN:dish-memory-long-term-v001-*}
+      physical-index: ${MEMORY_ELASTICSEARCH_PHYSICAL_INDEX:dish-memory-long-term-v001-000001}
+      read-alias: ${MEMORY_ELASTICSEARCH_READ_ALIAS:dish-memory-long-term-read}
+      write-alias: ${MEMORY_ELASTICSEARCH_WRITE_ALIAS:dish-memory-long-term-write}
+      schema-version: ${MEMORY_ELASTICSEARCH_SCHEMA_VERSION:1}
+      embedding-model: ${MEMORY_ELASTICSEARCH_EMBEDDING_MODEL:hash-embedding}
+      bootstrap-mode: ${MEMORY_ELASTICSEARCH_BOOTSTRAP_MODE:validate}
+      api-key: ${ELASTICSEARCH_API_KEY:}
+      username: ${ELASTICSEARCH_USERNAME:}
+      password: ${ELASTICSEARCH_PASSWORD:}
+      k: ${MEMORY_ELASTICSEARCH_K:20}
+      num-candidates: ${MEMORY_ELASTICSEARCH_NUM_CANDIDATES:100}
+      lexical-boost: ${MEMORY_ELASTICSEARCH_LEXICAL_BOOST:0.4}
+      vector-boost: ${MEMORY_ELASTICSEARCH_VECTOR_BOOST:0.6}
+      analyzer: ${MEMORY_ELASTICSEARCH_ANALYZER:standard}
     openai:
       api-key: ${OPENAI_API_KEY:}
       base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}

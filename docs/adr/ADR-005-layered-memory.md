@@ -15,13 +15,13 @@ Agent 需要记忆能力来支持多轮对话和个性化服务。需决策：�
 | 1 | Short-Term Memory | Redis Hash | 24h | 当前会话已确认事实、槽位 |
 | 2 | Session Summary | Redis + Milvus | 30d | 会话摘要，跨会话可检索 |
 | 3 | User Profile | DB + Redis | 90d | 用户偏好/忌口/历史 |
-| 4 | Long-Term Knowledge | Milvus + Neo4j | 永久 | 菜品知识/政策/FAQ |
+| 4 | Long-Term Knowledge | 可替换检索 provider + 可选图存储 | 永久 | 菜品知识/政策/FAQ |
 
 ## 理由
 
 1. **访问模式不同**：Buffer 需要每次 LLM 调用读取（高频），Profile 只在会话开始时加载一次（低频），Knowledge 按需检索（中频）。
 
-2. **存储介质匹配**：热数据（Buffer）用 Redis；语义数据（Summary/Knowledge）用 Milvus；结构化数据（Profile）用 DB。
+2. **存储介质匹配**：热数据（Buffer）用 Redis；语义数据（Summary/Knowledge）通过 `dish-memory` 的 provider adapter 使用适合当前部署的检索存储；结构化数据（Profile）用 DB。
 
 3. **成本优化**：高频访问的数据存在最快介质，低频大数据存在廉价介质。
 
@@ -39,3 +39,7 @@ Agent 需要记忆能力来支持多轮对话和个性化服务。需决策：�
 - 记忆检索需要路由到对应层级
 - 跨层合并结果需要专门的融合逻辑
 - 各层 TTL 策略需要在合规和效果之间平衡
+
+## 后续修订
+
+本 ADR 保留五层逻辑记忆模型，但不再把 Layer 4 物理存储锁死为 Milvus。长期知识的 Elasticsearch / Milvus / InMemory provider seam 与混合检索策略由 ADR-007 管理。
