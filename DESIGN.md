@@ -319,7 +319,7 @@ HTTP / UI
 
 1. Gateway 只依赖 `dish-control-api`，不直接依赖任何 Provider 实现模块。
 2. Agent 之间不直接通信，统一经 Gateway 编排。
-3. 记忆读写统一走 `dish-memory` Dubbo 接口，Agent 不直接访问 Redis/Milvus。
+3. 记忆读写统一走 `dish-memory` Dubbo 接口，Agent 不直接访问 Redis、Elasticsearch、Milvus 或其他检索 provider。
 4. 高风险动作默认经 Policy / Approval 链路治理。
 5. 全链路必须保持 trace 透传：HTTP `X-Trace-Id`、Dubbo attachment `traceId`、日志 `traceId=%X{traceId}`。
 
@@ -328,7 +328,7 @@ HTTP / UI
 #### dish-memory
 
 - `service.impl` 只保留 Dubbo Provider 门面职责。
-- `storage` 负责 Redis / 内存模式下的数据读写与长期记忆存储适配。
+- `knowledge` 定义长期知识 provider 防腐端口及 ES / portable adapter；`storage` 负责 Redis、内存和 portable dense 存储细节。Elasticsearch、Milvus 等产品细节不得越过 `dish-memory` 内部 seam。
 - `retrieval` 负责召回编排、混合检索、排序、解释与结果组装。
 - `runtime` 负责 execution runtime 的 graph 投影和状态演算。
 - `support` 只保留 memory 模块强语义支撑。

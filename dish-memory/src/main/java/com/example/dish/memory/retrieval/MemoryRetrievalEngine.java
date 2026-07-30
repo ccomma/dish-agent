@@ -4,8 +4,9 @@ import com.example.dish.control.memory.model.MemoryLayer;
 import com.example.dish.control.memory.model.MemoryReadRequest;
 import com.example.dish.control.memory.model.MemoryReadResult;
 import com.example.dish.control.memory.model.MemoryTimelineRequest;
+import com.example.dish.memory.knowledge.HybridKnowledgeRetrievalPort;
+import com.example.dish.memory.knowledge.KnowledgeSearchQuery;
 import com.example.dish.memory.model.MemoryEntry;
-import com.example.dish.memory.storage.LongTermMemoryVectorStore;
 import com.example.dish.memory.storage.MemoryTimelineQueryStorage;
 import com.example.dish.memory.storage.MemoryVectorIndexStorage;
 import com.example.dish.memory.support.MemoryVectorSupport;
@@ -44,8 +45,8 @@ public class MemoryRetrievalEngine {
     @Value("${memory.retrieval.vector-weight:0.55}")
     private double vectorWeight = 0.55;
 
-    @Autowired(required = false)
-    private LongTermMemoryVectorStore longTermMemoryVectorStore;
+    @Autowired
+    private HybridKnowledgeRetrievalPort hybridKnowledgeRetrievalPort;
 
     @Autowired
     private MemoryTimelineQueryStorage memoryTimelineQueryStorage;
@@ -56,7 +57,14 @@ public class MemoryRetrievalEngine {
     @Autowired
     private MemoryRetrievalResultAssembler memoryRetrievalResultAssembler;
 
+    @Autowired
+    private RetrievalResultCache retrievalResultCache;
+
     public MemoryReadResult retrieve(MemoryReadRequest request) {
+        java.util.Optional<MemoryReadResult> cachedResult = retrievalResultCache.get(request);
+        if (cachedResult.isPresent()) {
+            return cachedResult.get();
+        }
         // 1. 归一化查询条件和记忆层范围。
         int limit = request.limit() > 0 ? request.limit() : DEFAULT_LIMIT;
         List<MemoryLayer> layers = normalizedLayers(request.memoryLayers());
@@ -69,7 +77,9 @@ public class MemoryRetrievalEngine {
         candidates.addAll(retrieveLongTermMemory(request, layers, limit, query));
 
         // 3. 委托结果组装器完成排序、命中解释和 DTO 转换。
-        return memoryRetrievalResultAssembler.assemble(candidates, limit);
+        MemoryReadResult result = memoryRetrievalResultAssembler.assemble(candidates, limit);
+        retrievalResultCache.put(request, result);
+        return result;
     }
 
     private List<MemoryRetrievalCandidate> retrieveOperationalMemory(MemoryReadRequest request,
@@ -126,36 +136,27 @@ public class MemoryRetrievalEngine {
                                                                   List<MemoryLayer> layers,
                                                                   int limit,
                                                                   String query) {
-        // 1. 只有显式包含长期知识层、查询词非空且向量库可用时，才走长期知识召回。
-        if (!layers.contains(MemoryLayer.LONG_TERM_KNOWLEDGE) || StringUtils.isBlank(query) || longTermMemoryVectorStore == null) {
+        // 1. 只有显式包含长期知识层且查询词非空时，才进入 provider-neutral 混合检索端口。
+        if (!layers.contains(MemoryLayer.LONG_TERM_KNOWLEDGE) || StringUtils.isBlank(query)) {
             return List.of();
         }
 
-        // 2. 先从长期向量库拿命中结果，再转换成统一的内部候选模型。
-        return longTermMemoryVectorStore.search(request.tenantId(), query, Math.max(limit * 2, DEFAULT_LIMIT)).stream()
-                .map(hit -> {
-                    MemoryEntry entry = new MemoryEntry(
-                            hit.entryId(),
-                            MemoryLayer.LONG_TERM_KNOWLEDGE,
-                            hit.memoryType(),
-                            hit.content(),
-                            hit.metadata(),
-                            hit.traceId(),
-                            hit.createdAt(),
-                            hit.sequence(),
-                            hit.retrievalSource()
-                    );
+        // 2. Provider adapter 返回已融合 relevance，主引擎只转换为统一候选。
+        return hybridKnowledgeRetrievalPort.search(new KnowledgeSearchQuery(
+                        request.tenantId(), query, Math.max(limit * 2, DEFAULT_LIMIT), Map.of())).stream()
+                .map(document -> {
+                    MemoryEntry entry = document.entry();
                     double keywordScore = scoreKeyword(query, entry);
-                    double vectorScore = hit.vectorScore();
+                    double vectorScore = document.relevanceScore();
                     double recencyScore = recencyScore(entry);
-                    // 3. 长期知识沿用统一的混合分数模型，保证和短期候选可直接一起排序。
+                    // 3. 通道编排已形成最终 relevance，不再把融合分数当作向量分数二次加权。
                     return new MemoryRetrievalCandidate(
                             entry,
-                            keywordWeight * keywordScore + vectorWeight * vectorScore + recencyScore,
+                            document.relevanceScore(),
                             keywordScore,
                             vectorScore,
                             recencyScore,
-                            memoryRetrievalResultAssembler.explain(hit.retrievalSource(), keywordScore, vectorScore, recencyScore, MemoryLayer.LONG_TERM_KNOWLEDGE)
+                            memoryRetrievalResultAssembler.explain(document.retrievalSource(), keywordScore, vectorScore, recencyScore, MemoryLayer.LONG_TERM_KNOWLEDGE)
                     );
                 })
                 .toList();

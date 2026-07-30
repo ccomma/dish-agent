@@ -111,21 +111,26 @@ Phase 6 的任务不是直接做 Agentic RAG，而是先把未来会复用的检
 - 同一次请求默认只允许一个 canonical retrieval result
 - `dish-memory` 负责产出统一 retrieval result，`dish-agent-dish` 负责消费该结果并完成 prompt / context assembly 与回答生成
 - 若开启 reflection，可在同一主链内基于 query 扩写再次调用 `dish-memory` 重检索，但这属于 retry，而不是第二套检索真相
-- Gateway 若保留预取 memory，只能明确归类为 routing / preview 辅助读取，或作为业务主链首份统一 retrieval result 被下游显式复用；不能与业务回答主链竞争
+- Gateway 预取 memory 明确归类为 routing / preview 辅助读取，只服务控制面编排，不作为业务回答提示词的检索结果
+- `dish-agent-dish` 必须针对当前业务 query 调用 `dish-memory` 获取 `LONG_TERM_KNOWLEDGE`；reflection 扩写 query 后必须再次调用同一服务，不能复用 Gateway preview
 
 ### R5. 可演进性
 
 - Phase 6 的通道、排序与裁剪能力，要能被后续 Agentic RAG 复用
+- 外部检索 provider 必须位于 `dish-memory` 内部防腐 seam 之后，调用方不感知 ES、Milvus 或 InMemory DTO
+- ES 模式采用单次 `match + knn` 混合检索，不以 ES 原生 RRF 为运行前提；非 ES 双路模式继续允许应用层 RRF
+- ES 必须使用版本化物理索引、独立 read / write alias 和 composable template；embedding model、dimension 或 analyzer 不兼容变化通过新索引与原子 alias 切换完成
+- 外部集群默认已经由部署环境提供；应用必须支持生产 `validate`、本地 `create-or-validate` 和外部完全托管 `disabled` 三种启动策略
 - 但后续阶段能力不能提前侵入当前 phase 范围
 
 ## 约束
 
 - 技术主栈保持 Java / Spring / Dubbo 体系
-- Elasticsearch 作为 BM25 主方案候选，而不是默认已接受的唯一实现
+- Elasticsearch 是可选的统一 lexical + vector provider，Milvus 与 InMemory 仍作为可替换 adapter
 - 现有 memory 检索链路必须可回归验证
 
 ## 开放问题
 
-- Elasticsearch 在本项目中的部署方式、索引维护成本和 fallback 条件如何控制
+- Elasticsearch 的容量预算和超过单分片规模后的 shard 调整阈值，需要基于真实生产语料与 query-set 继续评估；schema、refresh、alias 与迁移合同已在 `docs/technical/elasticsearch-long-term-index-contract.md` 固定
 - Embedding 微调是否在本阶段就值得投入完整训练闭环
 - Phase 6 的离线评测集如何沉淀为后续阶段可复用资产

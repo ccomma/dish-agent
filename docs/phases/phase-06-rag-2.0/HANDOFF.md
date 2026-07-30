@@ -6,8 +6,8 @@
 3. `docs/technical/phase-06-rag-technical-design.md`
 4. `docs/testing/phase-06-rag-2.0-test-plan.md`
 5. `docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md`
-6. 恢复执行顺序：
-   `创建 / 切换 phase-06-rag-2.0 分支 -> 按里程碑实现 -> 运行最小验证 -> 更新 ACCEPTANCE -> 合并`
+6. ES 生产实施计划：
+   `docs/phases/phase-06-rag-2.0/ES_PRODUCTION_IMPLEMENTATION_PLAN.md`
 
 当前阶段：
 Phase 6 `RAG 2.0 — 多路召回与智能检索`
@@ -16,18 +16,20 @@ Phase 6 `RAG 2.0 — 多路召回与智能检索`
 把当前单路检索升级为可扩展的检索基础设施，覆盖双路召回、级联重排、动态 TopK、领域化 chunk 策略、缓存与索引优化，并保持对上游调用方的兼容。
 
 分支与提交策略：
-- 目标分支：`phase-06-rag-2.0`
-- 当前仓库尚未创建该分支；进入实现前先基于当前稳定状态创建 phase 分支
-- `M0` 结束前，不把 owner / ingestion / evidence-path 仍未收敛的实现尝试写成已进入 Phase 6 主链
+- Phase 分支：`phase-06-rag-2.0`，工作区为 `.worktrees/phase-06-rag-2.0`
+- Phase 6 实现与本地重新验收完成；用户已授权提交和推送，合并仍需单独决定
+- 不强推
 
-当前范围：
-- BM25 通道与向量通道并行召回
-- RRF 融合
-- 粗排 + 精排为主的级联重排
-- 动态 TopK
-- 餐饮领域 chunk 策略与元数据富化
-- 检索缓存与向量索引优化
-- `dish-agent-dish` 业务 RAG 主链与知识 ingestion 入口对统一检索底座的收敛
+已完成范围：
+- 向量和 canonical in-memory BM25 并行双路召回、500ms 单通道超时隔离、RRF、单路故障降级、粗排 / 可替换精排 / 动态 TopK
+- 菜单、菜谱、政策、FAQ 分块与 metadata 富化，编排层 metadata 过滤
+- 查询结果 TTL 缓存及写入失效
+- `dish-agent-dish` 业务 RAG 按当前 query 消费统一 `MemoryReadResult`，不再保留本地向量库或本地长期知识预热；Gateway memory 仅作控制面 preview，reflection 扩写后重检索
+- 固定 query-set、质量指标与 in-memory P95 证据
+- ADR-007 已固定并实现两个深 provider seam；portable adapter 使用应用层 RRF，ES adapter 使用单次 `match + knn`
+- M2c 已完成：可执行 composable template、版本化物理索引、read / write alias、strict mapping、三种 bootstrap mode、schema / embedding fail-fast 与无停机 schema 迁移合同已落地
+- ES 查询只走 read alias，幂等 bulk 只走 write alias；HTTP 和 item 级 429 / 502 / 503 有界重试，永久错误与最终部分失败显式抛出；真实 ES 集群未在本地启用
+- provider 最终 relevance 直接进入主引擎，不再被当作 vector score 二次加权；外部 dense provider 默认禁止静默回退到实例内存 truth
 
 非范围：
 - Agentic RAG 三层自主检索
@@ -56,11 +58,8 @@ mvn compile -pl dish-common,dish-control-api,dish-memory,dish-planner,dish-polic
 ```
 
 下一步：
-1. 从当前稳定状态创建 `phase-06-rag-2.0` 分支
-2. 从 `IMPLEMENTATION_PLAN.md` 的 `M0` 开始：先确认 canonical owner、知识 ingestion cutover、单请求单检索真相、评测口径与 ES decision gate
-3. 建立 `RetrievalChannel` 抽象与双路召回编排边界
-4. 为 `MemoryReadService` 的兼容改造、`dish-agent-dish` 对统一 retrieval result 的消费，以及本地知识预热链收口补齐回归测试
-5. 在实现过程中持续把 acceptance 指标采样路径与真实结果写回 `ACCEPTANCE.md`
+1. 提交并推送 `phase-06-rag-2.0`
+2. 若提供真实 ES 环境，执行集群兼容性、索引生命周期与 query-set 参数调优
 
 上下文预算规则：
 实现过程中优先读取 PRD、技术设计、测试计划和实现计划；只有在后续阶段边界发生变化时，才回看 roadmap 和 discovery 文档。

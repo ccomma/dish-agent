@@ -87,7 +87,7 @@ public class DishReActEngine extends AbstractReActEngine {
     protected ObservationResult executeAction(Action action, AgentContext context) {
         try {
             // 统一委托 RAGPipeline 执行检索与生成。
-            String result = ragPipeline.answer(action.content());
+            String result = ragPipeline.answer(action.content(), context);
             return ObservationResult.of(result);
         } catch (Exception ex) {
             log.error("dish react action failed: type={}, query={}", action.type(), action.content(), ex);

@@ -18,7 +18,7 @@
 - 明确 `dish-agent-dish` 从本地检索链迁移到统一检索底座的接入策略
 - 明确 `dish-agent-dish` 默认通过适配层消费 `MemoryReadResult`
 - 明确 `dish-agent-dish` 本地知识预热链的 cutover：`RagKnowledgeLoader` 不再作为长期并行机制保留，业务知识源统一通过 canonical ingestion path 写入 `dish-memory`
-- 明确单请求单检索真相：Gateway 预取 memory 是 routing / preview 辅助读取，还是业务主链首份统一 retrieval result；不得继续与业务回答主链并行竞争
+- 明确单请求单检索真相：Gateway 预取 memory 固定为 routing / preview 辅助读取；业务回答与 reflection retry 都按各自精确 query 调用 `dish-memory`
 - 明确指标基线采样、记录格式和 acceptance 证据路径
 - 把 Elasticsearch 写成带 fallback 的 decision gate，而不是默认既成事实
 
@@ -39,7 +39,7 @@
 - 现有向量检索链路回归通过
 - 调用方无接口改动
 
-### M2. 接入 BM25 与双路融合（带决策门）
+### M2. 接入 BM25 与双路融合
 
 目标：在不破坏现有行为的前提下，引入 Elasticsearch 通道并实现可降级双路召回。
 
@@ -52,6 +52,40 @@
 完成信号：
 - ES 可用时双路召回工作
 - ES 不可用时可回退为向量单路
+
+历史决策（2026-07-30）：仓库没有 Elasticsearch 部署、Testcontainers 或可重复的索引生命周期验证环境，M2 先以 canonical catalog 上的 in-memory BM25 完成双路能力。随后 ADR-007 / M2b 已补齐 ES adapter；当前仍不得将隔离契约测试表述为 ES 集群已部署或已验证。
+
+### M2b. Provider 防腐与 Elasticsearch hybrid adapter
+
+目标：在不依赖 ES 原生 RRF 的前提下，让 ES、Milvus、InMemory 能在稳定 seam 后替换。
+
+- 新增 `KnowledgeIndexPort` 与 `HybridKnowledgeRetrievalPort` 两个深 interface，以及 provider-neutral query / hit
+- 将现有 InMemory / Milvus dense、canonical BM25、并行与应用 RRF 收进 `PortableHybridKnowledgeAdapter`
+- 新增 Elasticsearch adapter：索引初始化、canonical chunk upsert、单次 `match + knn`、过滤与响应映射
+- 修复融合后 relevance 被 `MemoryRetrievalEngine` 当作 vector score 二次加权
+- 外部 provider 失败不静默切换长期 truth
+
+完成信号：
+- 现有 InMemory 回归不变
+- provider 选择测试覆盖 ES 与 portable 两个 adapter，portable 内覆盖 Milvus / InMemory dense provider
+- ES 请求契约测试证明同一请求包含 `match`、`knn` 和一致的 tenant / layer 过滤
+- 若没有真实 ES 环境，acceptance 明确区分 adapter 契约验证与集群验证
+
+### M2c. Elasticsearch 生产索引合同
+
+目标：让外部 ES 集群准备好后可以按固定模板建索引、配置地址和凭据后直接接入，同时支持 embedding / analyzer 的无停机版本升级。
+
+- 固化 `dish-memory-long-term-vNNN-GGGGGG` 物理索引、版本独占 template pattern、read / write alias
+- 补齐顶层 `documentType`、`schemaVersion`、`embeddingModel`、`embeddingDimension`
+- 将 ES transport 拆分为 search、bulk、template / index / alias 管理与 schema inspection 能力
+- 增加 `validate` / `create-or-validate` / `disabled` 三种 bootstrap mode
+- 查询改走 read alias，批量幂等写入改走 write alias，并检查 bulk item failure
+- 提供仓库内可执行 template / bootstrap 资产和契约一致性测试
+
+完成信号：
+- 无 ES 集群时，模板和 adapter 合同测试可重复通过
+- 有 ES 集群时，无需改代码即可执行 template install、index create、alias validation 和 smoke query
+- schema 或 embedding dimension 不匹配时启动失败，不允许污染既有索引
 
 ### M3. 落级联重排与动态裁剪
 

@@ -15,26 +15,28 @@
 6. 只有在需要长期判断或后续阶段信息时，才继续读取 `DESIGN.md` 与 roadmap
 
 当前阶段：
-Phase 6 `RAG 2.0 — 多路召回与智能检索` 的主规划已完成对齐，但进入正式实现前仍需先完成 `M0`：收敛 canonical owner、知识 ingestion cutover、单请求单检索真相与评测证据路径。
+Phase 6 `RAG 2.0 — 多路召回与智能检索` 已完成 ADR-007 provider 防腐、Elasticsearch `match + knn`、M2c 生产索引合同实施及本地重新验收；用户已授权提交 / 推送，真实 ES 集群验证保留为环境项。
 
 阶段目标：
 在不改变现有 `MemoryReadService` 对外契约的前提下，把检索基础设施升级为多路召回、级联重排、动态 TopK 与领域化 chunk 策略，并为后续 Agentic RAG 预留可复用底座。
 
 分支与提交策略：
-- 仓库当前位于 `main`
-- 当前工作区已收敛到可继续规划修补的稳定状态；开始 Phase 6 实现前仍需再次确认 `git status --short`
-- 开始 Phase 6 实现前，应先从当前稳定状态创建 `phase-06-rag-2.0` 分支，再按 `M0` 收敛 owner / ingestion / evidence-path 决策
-- 未明确要求前，不自动提交、不强推
+- 实现工作区：`.worktrees/phase-06-rag-2.0`，分支 `phase-06-rag-2.0`
+- 旧 planning 文档已提交并推送到 `main`（`aeef962`）；Phase 6 代码与最终 evidence 仍未提交
+- 本轮用户已明确授权提交和推送；不强推，合并仍需单独决定
 
-当前范围：
-- 收敛当前规范化后的项目文档层级和 Phase 6 文档包
-- 在进入实现前把 Phase 6 的 PRD、技术设计、测试计划、实现计划、handoff、acceptance 对 owner / ingestion / retrieval / evidence-path 的说法统一为单一真相
-- 保持 Phase 6 与后续 Agentic RAG 的边界清晰
+已完成范围：
+- `dish-memory` 并行多通道检索、500ms 单通道超时隔离、RRF、级联排序、动态 TopK、领域分块 / metadata 过滤、TTL 缓存和固定 query-set 评测
+- `dish-agent-dish` 从本地检索 / 本地知识预热迁移为按业务 query 消费 `MemoryReadResult`；Gateway memory 仅作控制面 preview，reflection 扩写后按新 query 重检索
+- Phase 6 evidence、验收和 provider 决策门已回写
+- 已接受 ADR-007：ES 使用单次 `match + knn`，不依赖原生 RRF；Milvus / InMemory 双路继续应用层 RRF
+- `KnowledgeIndexPort` / `HybridKnowledgeRetrievalPort` 已接入写入与读取主链；ES / portable 两个 adapter 可由配置互斥选择
+- 最新 `dish-memory` 66 项、`dish-agent-dish` 5 项跨模块回归通过；主微服务链 10 个 reactor 模块编译通过
+- M2c 已实现：版本化物理索引、可执行 composable template、read / write alias、strict mapping、三种 bootstrap mode、schema / embedding fail-fast、bulk 部分失败识别和有界重试；完整合同位于 `docs/technical/elasticsearch-long-term-index-contract.md`
 
 非范围：
-- 直接开始 Phase 6 代码实现
 - 将 Agentic RAG 提前并入 Phase 6 执行范围
-- 重写已完成 phase 的历史事实或 acceptance 证据
+- 把 in-memory smoke 结果描述为 ES、Milvus 或生产指标
 
 关键文档：
 - `README.md`
@@ -63,11 +65,8 @@ mvn test -pl dish-memory -am -s settings-test.xml -DfailIfNoTests=false
 ```
 
 下一步：
-1. 从当前稳定状态创建 `phase-06-rag-2.0` 分支
-2. 按 `IMPLEMENTATION_PLAN.md` 从 `M0` 开始执行：先固化 canonical owner、知识 ingestion cutover、单请求单检索真相、评测口径与 ES decision gate
-3. 通过适配层让 `dish-agent-dish` 直接消费 `MemoryReadResult`，并停止把本地知识预热链当成长期并行主链
-4. 再进入 `M1` 及后续实现里程碑
-5. 在实现过程中把真实验证证据持续回写 `ACCEPTANCE.md`
+1. 提交并推送当前 `phase-06-rag-2.0` 分支
+2. 若提供真实 ES 环境，再执行集群兼容性与生产参数调优；不得把当前无集群契约测试写成生产实测
 
 上下文预算规则：
 默认只加载 handoff、开发流程和当前 phase 文档。除非出现命名冲突、阶段边界不清或历史决策矛盾，否则不要一次性读取全部技术设计与 ADR。

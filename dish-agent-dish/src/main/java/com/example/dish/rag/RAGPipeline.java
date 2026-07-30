@@ -1,16 +1,16 @@
 package com.example.dish.rag;
 
-import com.example.dish.service.EmbeddingService;
+import com.example.dish.common.context.AgentContext;
+import com.example.dish.rag.support.MemoryReadContextAdapter;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.input.PromptTemplate;
-import com.example.dish.rag.support.RagRetriever;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
 /**
- * RAG 管道：向量检索 + 可选重排 + LLM 生成。
+ * RAG 管道：共享检索结果上下文拼装 + LLM 生成。
  */
 @Component
 public class RAGPipeline {
@@ -18,7 +18,7 @@ public class RAGPipeline {
     @Autowired
     private ChatModel chatModel;
     @Autowired
-    private RagRetriever ragRetriever;
+    private MemoryReadContextAdapter memoryReadContextAdapter;
 
     private static final PromptTemplate ANSWER_TEMPLATE = PromptTemplate.from(
             "你是一个专业的餐饮智能助手。根据提供的参考信息，准确回答用户的问题。\n" +
@@ -34,12 +34,16 @@ public class RAGPipeline {
                     "{{question}}"
     );
 
-    public String answer(String question) {
-        // 1. 先完成检索与上下文拼装。
-        String context = ragRetriever.retrieveContext(question, 3);
+    public String answer(String question, AgentContext agentContext) {
+        // 1. 通过共享检索底座取得 canonical retrieval result 并组装上下文。
+        String context = memoryReadContextAdapter.retrieveContext(question, agentContext, 3);
         // 2. 再套入回答模板，约束模型只基于参考信息回答。
         String prompt = ANSWER_TEMPLATE.apply(Map.of("context", context, "question", question)).text();
         // 3. 最后交给 chatModel 生成自然语言回复。
         return chatModel.chat(prompt);
+    }
+
+    public String answer(String question) {
+        return answer(question, AgentContext.createDefault());
     }
 }

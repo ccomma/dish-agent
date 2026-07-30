@@ -2,6 +2,7 @@ package com.example.dish.memory.storage;
 
 import com.example.dish.control.memory.model.MemoryLayer;
 import com.example.dish.control.memory.model.MemoryWriteRequest;
+import com.example.dish.memory.ingestion.KnowledgeChunker;
 import com.example.dish.memory.model.LongTermMemoryDocument;
 import com.example.dish.memory.model.LongTermMemoryHit;
 import dev.langchain4j.data.document.Metadata;
@@ -19,9 +20,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -40,6 +46,7 @@ public class LongTermMemoryVectorStore {
 
     private final Map<String, LongTermMemoryDocument> catalog = new ConcurrentHashMap<>();
     private final AtomicBoolean initialized = new AtomicBoolean(false);
+    private final KnowledgeChunker knowledgeChunker = new KnowledgeChunker();
 
     @Resource
     private LongTermMemoryDocumentAssembler documentAssembler;
@@ -54,7 +61,7 @@ public class LongTermMemoryVectorStore {
     @Value("${memory.retrieval.vector-dim:128}")
     private int vectorDim = 128;
 
-    @Value("${memory.long-term.provider:inmemory}")
+    @Value("${memory.long-term.dense-provider:${memory.long-term.provider:inmemory}}")
     private String provider = "inmemory";
 
     @Value("${memory.long-term.embedding-provider:hash}")
@@ -62,6 +69,9 @@ public class LongTermMemoryVectorStore {
 
     @Value("${memory.long-term.min-score:0.12}")
     private double minScore = 0.12;
+
+    @Value("${memory.long-term.fallback-to-inmemory-enabled:false}")
+    private boolean fallbackToInMemoryEnabled = false;
 
     @Value("${memory.long-term.milvus.host:${MILVUS_HOST:localhost}}")
     private String milvusHost = "localhost";
@@ -87,18 +97,39 @@ public class LongTermMemoryVectorStore {
             return;
         }
 
-        LongTermMemoryDocument document = documentAssembler.toDocument(request);
-        catalog.put(document.id(), document);
+        // 2. 按统一领域规则切分并富化，确保 bootstrap 与业务写入共享同一份索引语料契约。
+        for (MemoryWriteRequest chunk : knowledgeChunker.chunk(request)) {
+            LongTermMemoryDocument document = documentAssembler.toDocument(chunk);
+            catalog.put(document.id(), document);
 
-        try {
-            // 3. 将文档内容和元数据写入当前向量库。
-            addDocumentToStore(document);
-        } catch (Exception ex) {
-            // 4. 外部向量库失败时回退到本地内存向量库，保证演示链路可用。
-            log.warn("long-term memory index failed, fallback to in-memory store: id={}, provider={}, message={}",
-                    document.id(), provider, ex.getMessage());
-            fallbackToInMemoryStore();
-            addDocumentToStore(document);
+            try {
+                // 3. 将文档内容和元数据写入当前向量库。
+                addDocumentToStore(document);
+            } catch (Exception ex) {
+                handleProviderFailure("index", document.id(), ex);
+                addDocumentToStore(document);
+            }
+        }
+    }
+
+    /**
+     * 写入已经完成领域切分和标准化的长期知识文档。
+     */
+    public void upsert(List<LongTermMemoryDocument> documents) {
+        if (documents == null || documents.isEmpty()) {
+            return;
+        }
+        for (LongTermMemoryDocument document : documents) {
+            if (document == null || document.memoryLayer() != MemoryLayer.LONG_TERM_KNOWLEDGE) {
+                continue;
+            }
+            catalog.put(document.id(), document);
+            try {
+                addDocumentToStore(document);
+            } catch (Exception ex) {
+                handleProviderFailure("upsert", document.id(), ex);
+                addDocumentToStore(document);
+            }
         }
     }
 
@@ -112,12 +143,61 @@ public class LongTermMemoryVectorStore {
             // 3. 将向量库命中转换为长期记忆召回结果。
             return searchHits(tenantId, query, limit);
         } catch (Exception ex) {
-            // 4. 检索失败时切回本地向量库并重试一次当前查询。
-            log.warn("long-term memory search failed: provider={}, tenantId={}, message={}",
-                    provider, tenantId, ex.getMessage());
-            fallbackToInMemoryStore();
+            // 4. 只有显式开启演示降级时才切换本地内存，生产配置默认快速失败以避免形成分裂真相。
+            handleProviderFailure("search", tenantId, ex);
             return search(tenantId, query, limit);
         }
+    }
+
+    /**
+     * 在 canonical 长期知识目录上执行内存 BM25 召回。
+     *
+     * <p>该实现是 Elasticsearch provider 尚未通过部署与测试决策门前的阶段性 sparse 通道，
+     * 只依赖与向量索引一致的文档目录，不额外引入第二套知识写入链。</p>
+     */
+    public List<LongTermMemoryHit> searchByKeyword(String tenantId, String query, int limit) {
+        if (StringUtils.isBlank(query) || limit <= 0) {
+            return List.of();
+        }
+
+        // 1. 从共享 catalog 筛选当前租户和全局长期知识，保持与向量通道一致的可见范围。
+        List<LongTermMemoryDocument> documents = catalog.values().stream()
+                .filter(document -> document.memoryLayer() == MemoryLayer.LONG_TERM_KNOWLEDGE)
+                .filter(document -> StringUtils.isBlank(tenantId)
+                        || GLOBAL_TENANT.equals(document.tenantId())
+                        || tenantId.equals(document.tenantId()))
+                .toList();
+        List<String> queryTerms = tokenize(query);
+        if (documents.isEmpty() || queryTerms.isEmpty()) {
+            return List.of();
+        }
+
+        // 2. 预计算文档长度和 query term 的 document frequency，供 BM25 统一打分使用。
+        Map<String, List<String>> documentTokens = new HashMap<>();
+        Map<String, Integer> documentFrequency = new HashMap<>();
+        double averageLength = 0.0;
+        for (LongTermMemoryDocument document : documents) {
+            List<String> tokens = tokenize(document.content());
+            documentTokens.put(document.id(), tokens);
+            averageLength += tokens.size();
+            Set<String> uniqueTokens = Set.copyOf(tokens);
+            for (String term : queryTerms) {
+                if (uniqueTokens.contains(term)) {
+                    documentFrequency.merge(term, 1, Integer::sum);
+                }
+            }
+        }
+        final double averageDocumentLength = Math.max(averageLength / documents.size(), 1.0);
+
+        // 3. 仅返回覆盖全部 query term 的候选，避免中文单字重合造成无关文档进入 sparse 结果。
+        return documents.stream()
+                .filter(document -> coversAllTerms(documentTokens.get(document.id()), queryTerms))
+                .map(document -> Map.entry(document, bm25Score(
+                        documentTokens.get(document.id()), queryTerms, documentFrequency, documents.size(), averageDocumentLength)))
+                .sorted(Map.Entry.<LongTermMemoryDocument, Double>comparingByValue(Comparator.reverseOrder()))
+                .limit(limit)
+                .map(entry -> toKeywordHit(entry.getKey(), entry.getValue()))
+                .toList();
     }
 
     public String source() {
@@ -169,6 +249,16 @@ public class LongTermMemoryVectorStore {
         replayCatalog();
     }
 
+    private void handleProviderFailure(String operation, String target, Exception cause) {
+        if (!fallbackToInMemoryEnabled || "inmemory".equalsIgnoreCase(provider)) {
+            throw new IllegalStateException("long-term provider " + operation + " failed: provider="
+                    + provider + ", target=" + target, cause);
+        }
+        log.warn("long-term provider failed, explicit fallback to in-memory: operation={}, target={}, provider={}, message={}",
+                operation, target, provider, cause.getMessage());
+        fallbackToInMemoryStore();
+    }
+
     private void addDocumentToStore(LongTermMemoryDocument document) {
         Embedding embedding = providerRuntime.embeddingModel().embed(document.content()).content();
         TextSegment segment = TextSegment.from(document.content(), Metadata.from(document.metadata()));
@@ -187,6 +277,75 @@ public class LongTermMemoryVectorStore {
                 .filter(Objects::nonNull)
                 .limit(Math.max(limit, 5))
                 .toList();
+    }
+
+    private double bm25Score(List<String> documentTokens,
+                             List<String> queryTerms,
+                             Map<String, Integer> documentFrequency,
+                             int documentCount,
+                             double averageLength) {
+        final double k1 = 1.2;
+        final double b = 0.75;
+        Map<String, Integer> termFrequency = new HashMap<>();
+        for (String token : documentTokens) {
+            termFrequency.merge(token, 1, Integer::sum);
+        }
+
+        double score = 0.0;
+        for (String term : queryTerms) {
+            int frequency = termFrequency.getOrDefault(term, 0);
+            int frequencyInDocuments = documentFrequency.getOrDefault(term, 0);
+            double inverseDocumentFrequency = Math.log(1.0
+                    + (documentCount - frequencyInDocuments + 0.5) / (frequencyInDocuments + 0.5));
+            double normalization = frequency + k1 * (1.0 - b + b * documentTokens.size() / averageLength);
+            score += inverseDocumentFrequency * frequency * (k1 + 1.0) / normalization;
+        }
+        return score;
+    }
+
+    private boolean coversAllTerms(List<String> documentTokens, List<String> queryTerms) {
+        return documentTokens != null && documentTokens.containsAll(queryTerms);
+    }
+
+    private LongTermMemoryHit toKeywordHit(LongTermMemoryDocument document, double score) {
+        return new LongTermMemoryHit(
+                document.id(),
+                document.memoryType(),
+                document.memoryLayer(),
+                document.content(),
+                document.metadata(),
+                document.traceId(),
+                document.createdAt(),
+                document.sequence(),
+                "inmemory-bm25",
+                score
+        );
+    }
+
+    private List<String> tokenize(String text) {
+        if (StringUtils.isBlank(text)) {
+            return List.of();
+        }
+        Set<String> tokens = new LinkedHashSet<>();
+        StringBuilder word = new StringBuilder();
+        text.toLowerCase(Locale.ROOT).codePoints().forEach(codePoint -> {
+            if (Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.HAN) {
+                if (!word.isEmpty()) {
+                    tokens.add(word.toString());
+                    word.setLength(0);
+                }
+                tokens.add(new String(Character.toChars(codePoint)));
+            } else if (Character.isLetterOrDigit(codePoint)) {
+                word.appendCodePoint(codePoint);
+            } else if (!word.isEmpty()) {
+                tokens.add(word.toString());
+                word.setLength(0);
+            }
+        });
+        if (!word.isEmpty()) {
+            tokens.add(word.toString());
+        }
+        return List.copyOf(tokens);
     }
 
     private void replayCatalog() {
