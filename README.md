@@ -9,7 +9,8 @@
 - 已完成：Phase 7 `智能对话引擎` 已实施并通过阶段验收
 - 已完成：Phase 8 `用户级记忆与生命周期治理`
 - 已完成：Phase 9 `多模态资产与知识图谱`
-- 当前阶段：Phase 10 `平台化与评测体系` 已实施，进入验收与合并
+- 已完成：Phase 10 `平台化与评测体系` 已实施、验收并合并到 `main`
+- 当前状态：Phase 1-10 路线图已关闭，无已批准的待执行阶段
 
 ## 阅读路径
 
@@ -37,15 +38,15 @@
 1. 如果通过 agent 续接：先读 [AGENTS.md](AGENTS.md) 或 [CLAUDE.md](CLAUDE.md)
 2. [docs/context/CURRENT_HANDOFF.md](docs/context/CURRENT_HANDOFF.md)
 3. [docs/process/DEVELOPMENT_FLOW.md](docs/process/DEVELOPMENT_FLOW.md)
-4. [docs/phases/phase-08-memory-governance/HANDOFF.md](docs/phases/phase-08-memory-governance/HANDOFF.md)
+4. [docs/phases/phase-10-platform-evaluation/HANDOFF.md](docs/phases/phase-10-platform-evaluation/HANDOFF.md)
 
-### 我想看当前阶段设计细节
+### 我想看最近完成阶段设计细节
 
-- [docs/prd/phase-08-memory-governance.md](docs/prd/phase-08-memory-governance.md)
-- [docs/technical/phase-08-memory-governance-technical-design.md](docs/technical/phase-08-memory-governance-technical-design.md)
-- [docs/testing/phase-08-memory-governance-test-plan.md](docs/testing/phase-08-memory-governance-test-plan.md)
-- [docs/phases/phase-08-memory-governance/IMPLEMENTATION_PLAN.md](docs/phases/phase-08-memory-governance/IMPLEMENTATION_PLAN.md)
-- [docs/phases/phase-08-memory-governance/ACCEPTANCE.md](docs/phases/phase-08-memory-governance/ACCEPTANCE.md)
+- [docs/prd/phase-10-platform-evaluation.md](docs/prd/phase-10-platform-evaluation.md)
+- [docs/technical/phase-10-platform-evaluation-technical-design.md](docs/technical/phase-10-platform-evaluation-technical-design.md)
+- [docs/testing/phase-10-platform-evaluation-test-plan.md](docs/testing/phase-10-platform-evaluation-test-plan.md)
+- [docs/phases/phase-10-platform-evaluation/IMPLEMENTATION_PLAN.md](docs/phases/phase-10-platform-evaluation/IMPLEMENTATION_PLAN.md)
+- [docs/phases/phase-10-platform-evaluation/ACCEPTANCE.md](docs/phases/phase-10-platform-evaluation/ACCEPTANCE.md)
 
 `docs/` 目录的 ownership 与辅助目录规则见 [docs/README.md](docs/README.md)。
 

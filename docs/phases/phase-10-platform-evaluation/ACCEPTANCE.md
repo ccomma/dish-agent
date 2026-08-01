@@ -4,13 +4,14 @@
 - [x] tool catalog 授权边界
 - [x] evaluation observation/report 确定性指标
 - [x] tenant 隔离、版本、trace 与 in-memory/Redis seam
-- [x] 主线测试/编译和文档；合并证据待动作后补齐
+- [x] 主线测试、编译、文档与合并证据完整
 
 ## 证据
 
 - 2026-08-01：10 个主线模块测试 `BUILD SUCCESS`；`dish-memory` 79 个测试零失败。
 - 2026-08-01：10 个主线模块编译 `BUILD SUCCESS`；`git diff --check` 通过。
 - 新增 release 稳定分桶/回滚、工具 allowlist、质量指标和 tenant 隔离测试。
+- 规划提交：`74a0c83`；实现与验收提交：`d115ae3`；main 合并提交：`9dcc4d8`。
 
 ## 剩余部署项
 

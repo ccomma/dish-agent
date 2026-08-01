@@ -35,7 +35,7 @@
 - [x] 跑定向测试、Phase 6/7 回归和主线编译。
 - [x] 使用 `product-validate` 拷打已实现合同并修复。
 - [x] 更新 README、DESIGN、roadmap、HANDOFF、ACCEPTANCE。
-- [ ] 提交、推送、合并 main 并在合并结果复验。
+- [x] 提交、推送、合并 main 并在合并结果复验。
 
 ## 协调说明
 

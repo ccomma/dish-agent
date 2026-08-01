@@ -6,4 +6,4 @@
 - [x] Gateway control-plane HTTP 门面、指标与失败语义。
 - [x] product-validate 修复 Redis sequence、report 查询和 observation 审计缺口。
 - [x] 主线测试、编译和文档验收。
-- [ ] 提交、合并 main、合并后复验和路线图关闭。
+- [x] 提交、合并 main、合并后复验和路线图关闭。

@@ -35,7 +35,9 @@ git diff --check
 ## 提交 / 分支证据
 
 - 分支：`ccomma/phase-08-memory-governance`
-- 提交与合并证据待完成后填写
+- 规划提交：`5ccac05`
+- 实现与验收提交：`d767260`
+- main 合并提交：`3fb9a00`
 
 ## 剩余风险
 

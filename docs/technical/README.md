@@ -6,7 +6,7 @@
 
 以下文档属于当前或最近一次正式 phase planning 产出的 `technical-design`，默认可作为实现前的正式技术契约读取：
 
-- [phase-10-platform-evaluation-technical-design.md](phase-10-platform-evaluation-technical-design.md)：当前阶段的 release、tool catalog 与 evaluation 契约
+- [phase-10-platform-evaluation-technical-design.md](phase-10-platform-evaluation-technical-design.md)：最近完成阶段的 release、tool catalog 与 evaluation 契约
 - [phase-09-multimodal-knowledge-graph-technical-design.md](phase-09-multimodal-knowledge-graph-technical-design.md)：最近完成阶段的图谱、多跳遍历与资产元数据契约
 - [phase-08-memory-governance-technical-design.md](phase-08-memory-governance-technical-design.md)：最近完成阶段的用户身份、偏好投影与生命周期契约
 - [phase-07-conversation-engine-technical-design.md](phase-07-conversation-engine-technical-design.md)：最近完成阶段的对话上下文与澄清技术契约
