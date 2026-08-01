@@ -28,6 +28,13 @@ dubbo:
     timeout: 5000
 
 memory:
+  knowledge-graph:
+    provider: ${MEMORY_KNOWLEDGE_GRAPH_PROVIDER:inmemory}
+    neo4j:
+      base-url: ${NEO4J_BASE_URL:http://localhost:7474}
+      database: ${NEO4J_DATABASE:neo4j}
+      username: ${NEO4J_USERNAME:neo4j}
+      password: ${NEO4J_PASSWORD:}
   # bootstrap | redis
   mode: ${MEMORY_MODE:bootstrap}
   short-term:

@@ -335,6 +335,7 @@ Phase 8 完成后，当前系统已经具备：
 
 - `service.impl` 只保留 Dubbo Provider 门面职责。
 - `knowledge` 定义长期知识 provider 防腐端口及 ES / portable adapter；`storage` 负责 Redis、内存和 portable dense 存储细节。Elasticsearch、Milvus 等产品细节不得越过 `dish-memory` 内部 seam。
+- `graph` 定义 tenant-scoped 图谱服务、受限多跳遍历与 GraphStorePort；Neo4j 产品细节不得进入 Gateway 或 Agent。
 - `retrieval` 负责召回编排、混合检索、排序、解释与结果组装。
 - `runtime` 负责 execution runtime 的 graph 投影和状态演算。
 - `support` 只保留 memory 模块强语义支撑。
