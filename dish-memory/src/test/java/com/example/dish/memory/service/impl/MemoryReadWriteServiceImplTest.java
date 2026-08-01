@@ -205,6 +205,36 @@ class MemoryReadWriteServiceImplTest {
     }
 
     @Test
+    void shouldIsolateDialogueTurnsByTenantAndSessionAndReturnNewestFirst() throws Exception {
+        MemoryWriteServiceImpl writeService = newWriteService();
+        MemoryTimelineServiceImpl timelineService = newTimelineService();
+
+        writeService.write(new MemoryWriteRequest("STORE-A", "SESSION-1", MemoryLayer.SHORT_TERM_SESSION,
+                "dialogue_turn", "first", Map.of("orderId", "ORDER-OLD"), "trace-1"));
+        writeService.write(new MemoryWriteRequest("STORE-A", "SESSION-1", MemoryLayer.SHORT_TERM_SESSION,
+                "dialogue_turn", "second", Map.of("orderId", "ORDER-NEW"), "trace-2"));
+        writeService.write(new MemoryWriteRequest("STORE-A", "SESSION-2", MemoryLayer.SHORT_TERM_SESSION,
+                "dialogue_turn", "other-session", Map.of("orderId", "ORDER-OTHER-SESSION"), "trace-3"));
+        writeService.write(new MemoryWriteRequest("STORE-B", "SESSION-1", MemoryLayer.SHORT_TERM_SESSION,
+                "dialogue_turn", "other-tenant", Map.of("orderId", "ORDER-OTHER-TENANT"), "trace-4"));
+
+        MemoryTimelineResult result = timelineService.timeline(new MemoryTimelineRequest(
+                "STORE-A",
+                "SESSION-1",
+                "dialogue_turn",
+                MemoryLayer.SHORT_TERM_SESSION,
+                null,
+                Map.of(),
+                10,
+                "trace-query"
+        ));
+
+        Assertions.assertEquals(2, result.total());
+        Assertions.assertEquals("ORDER-NEW", result.entries().get(0).metadata().get("orderId"));
+        Assertions.assertEquals("ORDER-OLD", result.entries().get(1).metadata().get("orderId"));
+    }
+
+    @Test
     void shouldRetrieveLongTermKnowledgeFromVectorStore() throws Exception {
         MemoryWriteServiceImpl writeService = newWriteService();
         MemoryReadServiceImpl readService = newReadService();

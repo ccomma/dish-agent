@@ -6,7 +6,15 @@ import com.example.dish.common.contract.RoutingDecision;
 import com.example.dish.common.runtime.ExecutionNodeStatus;
 import com.example.dish.control.execution.model.ExecutionGraphViewResult;
 import com.example.dish.gateway.agent.RoutingAgent;
+import com.example.dish.gateway.conversation.ClarificationDecision;
+import com.example.dish.gateway.conversation.ContextResolutionOutcome;
+import com.example.dish.gateway.conversation.ConversationClarificationPolicy;
+import com.example.dish.gateway.conversation.ConversationContextResolution;
+import com.example.dish.gateway.conversation.ConversationContextResolver;
+import com.example.dish.gateway.conversation.ConversationState;
+import com.example.dish.gateway.conversation.ConversationTurnWriter;
 import com.example.dish.gateway.dto.GatewayResponse;
+import com.example.dish.gateway.observability.ConversationMetricsService;
 import com.example.dish.gateway.service.ChatExecutionService;
 import com.example.dish.gateway.service.ExecutionEventPublisher;
 import com.example.dish.gateway.service.OrchestrationControlService;
@@ -43,6 +51,14 @@ public class ChatExecutionServiceImpl implements ChatExecutionService {
     private ExecutionStepRunner executionStepRunner;
     @Resource
     private ExecutionFlowSupport executionFlowSupport;
+    @Resource
+    private ConversationContextResolver conversationContextResolver;
+    @Resource
+    private ConversationClarificationPolicy conversationClarificationPolicy;
+    @Resource
+    private ConversationTurnWriter conversationTurnWriter;
+    @Resource
+    private ConversationMetricsService conversationMetricsService;
 
     @Override
     public GatewayResponse process(String userInput, String requestedSessionId, String requestStoreId, String traceId) {
@@ -58,16 +74,84 @@ public class ChatExecutionServiceImpl implements ChatExecutionService {
                 ? requestedSessionId
                 : generateSessionId();
 
-        // 2. 路由并创建 execution graph，之后所有节点状态都围绕该 graph 追加事件。
-        RoutingDecision routing = routingAgent.route(userInput, sessionId, requestStoreId, null);
+        // 2. 先完成本轮路由，再从同租户、同 session 的短期轮次补全缺失槽位。
+        RoutingDecision initialRouting = routingAgent.route(userInput, sessionId, requestStoreId, null);
+        ConversationContextResolution resolution = conversationContextResolver.resolve(initialRouting, traceId);
+        RoutingDecision routing = resolution.routing();
+        conversationMetricsService.recordContext(resolution.outcome());
         log.info("gateway dispatch: sessionId={}, targetAgent={}, intent={}",
                 routing.context().getSessionId(), routing.targetAgent(), routing.intent());
+
+        // 3. 关键业务槽位仍缺失时直接澄清，不创建 execution graph，也不调用 planner / policy / Agent。
+        ClarificationDecision clarification = conversationClarificationPolicy.evaluate(routing.context());
+        if (clarification.required()) {
+            GatewayResponse response = clarificationResponse(routing, clarification, resolution, traceId);
+            recordConversationOutcome(routing, response, traceId);
+            return response;
+        }
+
+        // 4. 上下文完整后再创建 execution graph，之后所有节点状态都围绕该 graph 追加事件。
         List<AgentExecutionStep> plannedSteps = orchestrationControlService.planSteps(routing, traceId);
         ExecutionGraphViewResult graph = executionEventPublisher.startExecution(routing, plannedSteps, traceId);
         Instant executionStartedAt = graph != null && graph.startedAt() != null ? graph.startedAt() : Instant.now();
 
-        // 3. 串行执行步骤，逐步处理审批、策略阻断和 Agent 响应。
-        return executeSteps(routing, plannedSteps, graph, executionStartedAt, traceId);
+        // 5. 串行执行步骤，逐步处理审批、策略阻断和 Agent 响应，最后统一记录对话轮次。
+        GatewayResponse response = executeSteps(routing, plannedSteps, graph, executionStartedAt, traceId);
+        applyConversationState(response, resolution);
+        recordConversationOutcome(routing, response, traceId);
+        return response;
+    }
+
+    private GatewayResponse clarificationResponse(RoutingDecision routing,
+                                                  ClarificationDecision clarification,
+                                                  ConversationContextResolution resolution,
+                                                  String traceId) {
+        return new GatewayResponse.GatewayResponseBuilder()
+                .success(false)
+                .content(clarification.prompt())
+                .agentName("Gateway-Conversation")
+                .intent(routing.intent() != null ? routing.intent().name() : "UNKNOWN")
+                .sessionId(routing.context().getSessionId())
+                .traceId(traceId)
+                .planId(routing.planId())
+                .executionMode(routing.executionMode())
+                .executedStepCount(0)
+                .conversationState(ConversationState.NEEDS_CLARIFICATION.name())
+                .missingSlots(clarification.missingSlots())
+                .contextResolved(resolution.outcome() == ContextResolutionOutcome.RESOLVED)
+                .resolvedSlots(resolution.resolvedSlots())
+                .followUpHints(List.of(clarification.prompt(), "traceId=" + traceId))
+                .build();
+    }
+
+    private void applyConversationState(GatewayResponse response,
+                                        ConversationContextResolution resolution) {
+        boolean contextResolved = resolution.outcome() == ContextResolutionOutcome.RESOLVED;
+        response.setContextResolved(contextResolved);
+        response.setResolvedSlots(resolution.resolvedSlots());
+        response.setMissingSlots(List.of());
+
+        ConversationState state;
+        if (response.getApprovalId() != null && !response.getApprovalId().isBlank()) {
+            state = ConversationState.WAITING_APPROVAL;
+        } else if (response.isSuccess()) {
+            state = contextResolved ? ConversationState.CONTEXT_RESOLVED : ConversationState.COMPLETED;
+        } else if ("Gateway-Policy".equals(response.getAgentName())) {
+            state = ConversationState.BLOCKED;
+        } else {
+            state = ConversationState.FAILED;
+        }
+        response.setConversationState(state.name());
+    }
+
+    private void recordConversationOutcome(RoutingDecision routing,
+                                           GatewayResponse response,
+                                           String traceId) {
+        ConversationState state = ConversationState.valueOf(response.getConversationState());
+        conversationMetricsService.recordRequest(state);
+        conversationTurnWriter.write(routing, response, traceId);
+        log.info("conversation outcome: sessionId={}, state={}, contextResolved={}, resolvedSlots={}, traceId={}",
+                routing.context().getSessionId(), state, response.isContextResolved(), response.getResolvedSlots(), traceId);
     }
 
     private GatewayResponse executeSteps(RoutingDecision routing,

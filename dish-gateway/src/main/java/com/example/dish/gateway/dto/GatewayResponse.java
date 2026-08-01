@@ -21,6 +21,10 @@ public class GatewayResponse {
     private List<String> memorySnippets;
     private String approvalId;
     private List<String> followUpHints;
+    private String conversationState;
+    private List<String> missingSlots;
+    private boolean contextResolved;
+    private List<String> resolvedSlots;
 
     public GatewayResponse() {}
 
@@ -50,6 +54,14 @@ public class GatewayResponse {
     public void setApprovalId(String approvalId) { this.approvalId = approvalId; }
     public List<String> getFollowUpHints() { return followUpHints; }
     public void setFollowUpHints(List<String> followUpHints) { this.followUpHints = followUpHints; }
+    public String getConversationState() { return conversationState; }
+    public void setConversationState(String conversationState) { this.conversationState = conversationState; }
+    public List<String> getMissingSlots() { return missingSlots; }
+    public void setMissingSlots(List<String> missingSlots) { this.missingSlots = missingSlots; }
+    public boolean isContextResolved() { return contextResolved; }
+    public void setContextResolved(boolean contextResolved) { this.contextResolved = contextResolved; }
+    public List<String> getResolvedSlots() { return resolvedSlots; }
+    public void setResolvedSlots(List<String> resolvedSlots) { this.resolvedSlots = resolvedSlots; }
 
     public static class GatewayResponseBuilder {
         private boolean success;
@@ -65,6 +77,10 @@ public class GatewayResponse {
         private List<String> memorySnippets;
         private String approvalId;
         private List<String> followUpHints;
+        private String conversationState;
+        private List<String> missingSlots = List.of();
+        private boolean contextResolved;
+        private List<String> resolvedSlots = List.of();
 
         public GatewayResponseBuilder success(boolean success) {
             this.success = success;
@@ -131,6 +147,26 @@ public class GatewayResponse {
             return this;
         }
 
+        public GatewayResponseBuilder conversationState(String conversationState) {
+            this.conversationState = conversationState;
+            return this;
+        }
+
+        public GatewayResponseBuilder missingSlots(List<String> missingSlots) {
+            this.missingSlots = missingSlots != null ? List.copyOf(missingSlots) : List.of();
+            return this;
+        }
+
+        public GatewayResponseBuilder contextResolved(boolean contextResolved) {
+            this.contextResolved = contextResolved;
+            return this;
+        }
+
+        public GatewayResponseBuilder resolvedSlots(List<String> resolvedSlots) {
+            this.resolvedSlots = resolvedSlots != null ? List.copyOf(resolvedSlots) : List.of();
+            return this;
+        }
+
         public GatewayResponse build() {
             GatewayResponse response = new GatewayResponse();
             response.setSuccess(success);
@@ -146,6 +182,10 @@ public class GatewayResponse {
             response.setMemorySnippets(memorySnippets);
             response.setApprovalId(approvalId);
             response.setFollowUpHints(followUpHints);
+            response.setConversationState(conversationState);
+            response.setMissingSlots(missingSlots);
+            response.setContextResolved(contextResolved);
+            response.setResolvedSlots(resolvedSlots);
             return response;
         }
     }
