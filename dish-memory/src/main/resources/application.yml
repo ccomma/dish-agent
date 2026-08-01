@@ -32,6 +32,10 @@ memory:
   mode: ${MEMORY_MODE:bootstrap}
   short-term:
     dialogue-turn-ttl: ${MEMORY_DIALOGUE_TURN_TTL:12h}
+  user-profile:
+    ttl: ${MEMORY_USER_PROFILE_TTL:90d}
+  user-summary:
+    ttl: ${MEMORY_USER_SUMMARY_TTL:30d}
   retrieval:
     vector-dim: ${MEMORY_VECTOR_DIM:128}
     candidate-fetch-size: ${MEMORY_RETRIEVAL_CANDIDATE_FETCH_SIZE:200}

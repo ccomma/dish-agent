@@ -7,7 +7,7 @@
 - 已完成：微服务底座、Control Plane、双层记忆、Execution Runtime、全链路可观测
 - 已完成：Phase 6 `RAG 2.0` 已实施、验收并合并到 `main`
 - 已完成：Phase 7 `智能对话引擎` 已实施并通过阶段验收
-- 下一阶段：Phase 8 `记忆系统升级`，尚未建立执行包
+- 当前阶段：Phase 8 `用户级记忆与生命周期治理` 已实施，进入验收与合并
 
 ## 阅读路径
 
@@ -35,15 +35,15 @@
 1. 如果通过 agent 续接：先读 [AGENTS.md](AGENTS.md) 或 [CLAUDE.md](CLAUDE.md)
 2. [docs/context/CURRENT_HANDOFF.md](docs/context/CURRENT_HANDOFF.md)
 3. [docs/process/DEVELOPMENT_FLOW.md](docs/process/DEVELOPMENT_FLOW.md)
-4. [docs/phases/phase-07-conversation-engine/HANDOFF.md](docs/phases/phase-07-conversation-engine/HANDOFF.md)
+4. [docs/phases/phase-08-memory-governance/HANDOFF.md](docs/phases/phase-08-memory-governance/HANDOFF.md)
 
 ### 我想看当前阶段设计细节
 
-- [docs/prd/phase-07-conversation-engine.md](docs/prd/phase-07-conversation-engine.md)
-- [docs/technical/phase-07-conversation-engine-technical-design.md](docs/technical/phase-07-conversation-engine-technical-design.md)
-- [docs/testing/phase-07-conversation-engine-test-plan.md](docs/testing/phase-07-conversation-engine-test-plan.md)
-- [docs/phases/phase-07-conversation-engine/IMPLEMENTATION_PLAN.md](docs/phases/phase-07-conversation-engine/IMPLEMENTATION_PLAN.md)
-- [docs/phases/phase-07-conversation-engine/ACCEPTANCE.md](docs/phases/phase-07-conversation-engine/ACCEPTANCE.md)
+- [docs/prd/phase-08-memory-governance.md](docs/prd/phase-08-memory-governance.md)
+- [docs/technical/phase-08-memory-governance-technical-design.md](docs/technical/phase-08-memory-governance-technical-design.md)
+- [docs/testing/phase-08-memory-governance-test-plan.md](docs/testing/phase-08-memory-governance-test-plan.md)
+- [docs/phases/phase-08-memory-governance/IMPLEMENTATION_PLAN.md](docs/phases/phase-08-memory-governance/IMPLEMENTATION_PLAN.md)
+- [docs/phases/phase-08-memory-governance/ACCEPTANCE.md](docs/phases/phase-08-memory-governance/ACCEPTANCE.md)
 
 `docs/` 目录的 ownership 与辅助目录规则见 [docs/README.md](docs/README.md)。
 
@@ -68,7 +68,7 @@ HTTP / Dashboard
 - `dish-control-api`：Gateway 与 Control Plane 的稳定 RPC 契约
 - `dish-planner`：执行规划与节点图构建
 - `dish-policy`：风险判定、放行 / 审批决策
-- `dish-memory`：会话记忆、审批时间线、长期知识检索、execution runtime 持久化
+- `dish-memory`：会话记忆、tenant-scoped 用户 profile/summary、审批时间线、长期知识检索、execution runtime 持久化
 - `dish-agent-dish`：菜品知识问答与 RAG 主路径
 - `dish-agent-workorder`：库存、订单、退款等业务动作
 - `dish-agent-chat`：非垂直知识依赖的闲聊路径

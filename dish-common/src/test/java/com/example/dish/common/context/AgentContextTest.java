@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.List;
 
 class AgentContextTest {
 
@@ -51,5 +52,23 @@ class AgentContextTest {
         Assertions.assertEquals("gateway", copied.getMetadata().get("source"));
         Assertions.assertEquals(true, copied.getMetadata().get("enableReflection"));
         Assertions.assertEquals(IntentType.DISH_QUESTION, copied.getIntent());
+    }
+
+    @Test
+    void shouldCopySubjectAndImmutableUserPreferences() {
+        AgentContext original = AgentContext.builder()
+                .sessionId("SESSION_PROFILE")
+                .subjectId("MEMBER_001")
+                .userPreferences(Map.of("spiceLevel", List.of("medium")))
+                .build();
+
+        AgentContext copied = original.copyBuilder().storeId("STORE_001").build();
+
+        Assertions.assertEquals("MEMBER_001", copied.getSubjectId());
+        Assertions.assertEquals(List.of("medium"), copied.getUserPreferences().get("spiceLevel"));
+        Assertions.assertThrows(UnsupportedOperationException.class,
+                () -> copied.getUserPreferences().put("favoriteDishes", List.of("宫保鸡丁")));
+        Assertions.assertThrows(UnsupportedOperationException.class,
+                () -> copied.getUserPreferences().get("spiceLevel").add("hot"));
     }
 }

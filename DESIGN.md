@@ -120,11 +120,11 @@ Agentic 路线的上限更高，但前提是检索、记忆、策略、审批和
 
 做成可直接排障、演示和讲解的表面能力。
 
-### Phase 6 和 Phase 7 继续解决“知识与上下文如何稳定进入执行链”
+### Phase 6 至 Phase 8 继续解决“知识与上下文如何稳定进入执行链”
 
 Phase 6 把长期知识检索收敛到 `dish-memory` 的混合检索边界；Phase 7 则把同一会话的业务槽位承接固定在 Gateway，并在 planning 前增加确定性澄清门。两者共同保证：知识召回、会话事实和高风险执行不会重新混回单个 Agent。
 
-Phase 7 的稳定边界是：Gateway 决定是否补全与澄清，`dish-memory` 只保存同 store/session 的 `dialogue_turn` 事实，Agent 只接收解析后的上下文。跨 session 用户画像仍由后续阶段单独规划。
+Phase 7 的稳定边界是：Gateway 决定是否补全与澄清，`dish-memory` 保存同 store/session 的 `dialogue_turn` 事实。Phase 8 在此之上增加 tenant + subject 身份边界：显式 profile 与结构化 session summary 由 `dish-memory` 统一治理，Gateway 只装配白名单偏好和提交确定性摘要；无 subject 时仍保持 session-only。
 
 ### 已完成阶段共同推出今天的稳定分层
 
@@ -235,20 +235,16 @@ HTTP / UI
 
 ### 2. 用户级记忆与更丰富的记忆生命周期
 
-当前系统已经具备：
+Phase 8 完成后，当前系统已经具备：
 
 - 会话时间线与短期记忆写入
 - 长期知识向量检索
 - retrieval explanation
+- tenant-scoped user profile / preference
+- 不含原始对话的结构化 session summary
+- profile/summary 的版本、TTL 与按 subject 幂等删除
 
-但更完整的长期方向仍包括：
-
-- session summary 的更稳定沉淀
-- user profile / preference
-- 生命周期治理
-- 跨门店或跨上下文的更高层复用记忆能力
-
-这些方向解释了为什么记忆层在架构上从一开始就被独立出来，但它们不应被误读成当前已完整落地。
+仍未纳入当前边界的是跨 tenant 合并、敏感属性推断、自动营销和跨门店复用；这些能力不能仅凭 subjectId 相同就启用。
 
 ### 3. 质量治理与平台化运维
 
@@ -343,6 +339,7 @@ HTTP / UI
 - `runtime` 负责 execution runtime 的 graph 投影和状态演算。
 - `support` 只保留 memory 模块强语义支撑。
 - `approval` 负责审批票据装配、审批决策应用、审批时间线写入。
+- `storage.UserMemoryStorage` 负责 user profile 与结构化 session summary 的内存/Redis 适配、TTL 和 tenant + subject 隔离。
 
 #### dish-planner / dish-policy
 
