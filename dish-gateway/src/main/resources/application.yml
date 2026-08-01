@@ -38,6 +38,12 @@ session:
     default-store-id: ${SESSION_DEFAULT_STORE_ID:STORE_001}
     conflict-strategy: ${SESSION_STORE_CONFLICT_STRATEGY:keep_existing}
 
+conversation:
+  context:
+    max-turns: ${CONVERSATION_CONTEXT_MAX_TURNS:12}
+  turn:
+    max-content-length: ${CONVERSATION_TURN_MAX_CONTENT_LENGTH:512}
+
 logging:
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} traceId=%X{traceId} - %msg%n"

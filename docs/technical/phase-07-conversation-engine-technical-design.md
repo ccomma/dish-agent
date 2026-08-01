@@ -39,10 +39,10 @@ Gateway 仍只依赖 `dish-control-api`。`dish-memory` 负责事实存取，不
 
 - 输入：`RoutingDecision`、traceId。
 - 查询最近 12 条 `SHORT_TERM_SESSION/dialogue_turn`。
-- 从 entry metadata 中按时间倒序读取 `dishName`、`orderId`、`refundReason`。
+- 从 entry metadata 中按时间倒序读取当前意图域需要的槽位：菜品意图只恢复 `dishName`，订单意图只恢复 `orderId`，退款意图只恢复 `orderId` / `refundReason`。
 - 只填充当前值为空的字段；当前轮显式值永远优先。
 - 输出新的 `RoutingDecision`，并在 metadata 中记录 `contextResolved`、`resolvedSlots`、`contextSource`。
-- 读取异常不抛向主链，返回 `contextSource=unavailable`，由澄清策略决定是否继续。
+- 读取异常不抛向主链，返回 `UNAVAILABLE` 结果，由澄清策略按当前请求决定是否继续。
 
 ### `ConversationClarificationPolicy`
 

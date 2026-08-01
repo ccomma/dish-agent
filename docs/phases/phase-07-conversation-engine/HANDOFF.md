@@ -8,7 +8,7 @@
 5. `docs/phases/phase-07-conversation-engine/IMPLEMENTATION_PLAN.md`
 
 当前阶段：
-Phase 7 `智能对话引擎`，规划包已建立，待创建 phase 分支并开始实现。
+Phase 7 `智能对话引擎` 已完成实现与阶段验证，待合并到 `main` 并记录关闭提交。
 
 阶段目标：
 让同一会话中的业务槽位可以被确定性承接；上下文不足时先澄清，再进入 planner、policy 和 Agent 执行。
@@ -51,10 +51,16 @@ mvn test -pl dish-agent-dish,dish-gateway,dish-memory -am -s settings-test.xml -
 mvn compile -pl dish-common,dish-control-api,dish-memory,dish-planner,dish-policy,dish-gateway,dish-agent-dish,dish-agent-workorder,dish-agent-chat -am -s settings-test.xml
 ```
 
+完成证据：
+- 实现提交：`4d07f1d`
+- Gateway 47 tests、dish-memory 67 tests、dish-agent-dish 5 tests，均为 0 failure / 0 error
+- 10 模块主微服务链编译成功
+- 仓库全量测试的核心模块均成功；历史示例模块 `langchain4j-enterprise` 因缺少本地 `config.properties` 仍有 22 个既存错误
+
 下一步：
-1. 提交并推送 Phase 7 规划包
-2. 创建 `phase-07-conversation-engine` worktree
-3. 按 IMPLEMENTATION_PLAN 以 TDD 实施 M1-M4
+1. 提交并推送 Phase 7 验收文档
+2. 合并到 `main` 并在关闭文档记录 merge / closeout hash
+3. Phase 8 开始前重新建立规划包，不直接进入代码实现
 
 上下文预算规则：
 默认只加载本 handoff、Phase 7 PRD/技术设计/测试计划/实现计划和当前任务代码；出现跨阶段边界冲突时才回读 roadmap、DESIGN 或 ADR。

@@ -11,7 +11,7 @@
 5. 需要长期边界或阶段顺序时再读取 `DESIGN.md` 与 roadmap
 
 当前阶段：
-Phase 7 `智能对话引擎`。规划包已建立，下一步从干净 `main` 创建 `phase-07-conversation-engine` 分支并按 TDD 开始实现。
+Phase 7 `智能对话引擎` 已完成实现与阶段验证，正在执行提交、推送与合并收尾；Phase 8 尚未建立执行包。
 
 阶段目标：
 在 routing 与 planner 之间建立确定性的会话上下文解析与澄清门，让同 session 的菜品、订单和退款参数可以被安全承接；上下文不足时不得进入业务执行。
@@ -26,6 +26,8 @@ Phase 7 `智能对话引擎`。规划包已建立，下一步从干净 `main` �
 - Phase 6 已通过 `8719696` 合并，收尾文档提交为 `d811d16`
 - Phase 7 PRD、技术设计、测试计划、HANDOFF、IMPLEMENTATION_PLAN、ACCEPTANCE 与 ADR-008 已建立
 - 对话上下文 owner 已固定：Gateway 决策，`dish-memory` 保存事实，Agent 不直接读取存储
+- Phase 7 实现提交为 `4d07f1d`，上下文解析、澄清短路、轮次持久化和 conversation metrics 已落地
+- 阶段回归结果：Gateway 47、dish-memory 67、dish-agent-dish 5 个测试全部通过；10 模块主线编译通过
 
 本阶段范围：
 - 同 store / session 最近轮次的槽位补全
@@ -62,9 +64,9 @@ mvn compile -pl dish-common,dish-control-api,dish-memory,dish-planner,dish-polic
 ```
 
 下一步：
-1. 提交并推送规划基线
-2. 创建 Phase 7 worktree 和分支
-3. 按 IMPLEMENTATION_PLAN 执行 M1-M4
+1. 提交并推送 Phase 7 验收文档
+2. 合并 `phase-07-conversation-engine` 到 `main`
+3. 写入 merge / closeout 证据并推送 `main`
 
 上下文预算规则：
 默认只加载本 handoff、Phase 7 包和当前任务代码；只有 owner 或阶段边界冲突时才扩展到长期文档。
