@@ -6,7 +6,8 @@
 
 - 已完成：微服务底座、Control Plane、双层记忆、Execution Runtime、全链路可观测
 - 已完成：Phase 6 `RAG 2.0` 已实施、验收并合并到 `main`
-- 当前阶段：Phase 7 `智能对话引擎` 已完成规划，进入正式实施
+- 已完成：Phase 7 `智能对话引擎` 已实施并通过阶段验收
+- 下一阶段：Phase 8 `记忆系统升级`，尚未建立执行包
 
 ## 阅读路径
 
@@ -63,7 +64,7 @@ HTTP / Dashboard
 
 ## 模块职责
 
-- `dish-gateway`：HTTP 入口、会话绑定、执行编排、控制面查询、结果聚合
+- `dish-gateway`：HTTP 入口、会话绑定、对话上下文解析与澄清、执行编排、控制面查询、结果聚合
 - `dish-control-api`：Gateway 与 Control Plane 的稳定 RPC 契约
 - `dish-planner`：执行规划与节点图构建
 - `dish-policy`：风险判定、放行 / 审批决策
@@ -104,6 +105,12 @@ mvn spring-boot:run -pl dish-memory -s settings-test.xml
 - Java 17+
 - Maven 3.6+
 - Docker
+
+### 对话上下文配置
+
+- `CONVERSATION_CONTEXT_MAX_TURNS`：同 store/session 最多读取的最近对话轮次，默认 `12`。
+- `CONVERSATION_TURN_MAX_CONTENT_LENGTH`：单条 `dialogue_turn` 内容上限，默认 `512`。
+- 对话事实统一通过 `dish-memory` 的 Dubbo 契约读写；真实 Redis、Nacos 与服务地址按部署环境提供。
 
 ### 常用命令
 

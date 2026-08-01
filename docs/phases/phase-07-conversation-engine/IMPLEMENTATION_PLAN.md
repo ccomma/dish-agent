@@ -12,10 +12,10 @@
 
 ## M1：对话状态与确定性澄清
 
-- [ ] 为 Gateway 响应增加向后兼容的 conversation state、missing slots、context resolved 与 resolved slots 字段。
-- [ ] 新建 `ClarificationDecision` 与 `ConversationClarificationPolicy`。
-- [ ] 先写库存、订单、退款缺失槽位测试，再实现最小规则。
-- [ ] 验证开放式菜品问题和完整请求不被误拦截。
+- [x] 为 Gateway 响应增加向后兼容的 conversation state、missing slots、context resolved 与 resolved slots 字段。
+- [x] 新建 `ClarificationDecision` 与 `ConversationClarificationPolicy`。
+- [x] 先写库存、订单、退款缺失槽位测试，再实现最小规则。
+- [x] 验证开放式菜品问题和完整请求不被误拦截。
 
 检查点：
 ```bash
@@ -24,10 +24,10 @@ mvn test -pl dish-gateway -am -s settings-test.xml -DfailIfNoTests=false
 
 ## M2：同 session 上下文解析
 
-- [ ] 新建 `ConversationContextResolver`，通过 `MemoryTimelineService` 查询最近 `dialogue_turn`。
-- [ ] 先写最近值补全、本轮优先、tenant/session 请求边界、空历史和 RPC 异常测试。
-- [ ] 返回新的 `RoutingDecision` 与新的 `AgentContext`，不原地覆盖本轮显式槽位。
-- [ ] 把解析步骤接到 routing 之后、planning 之前。
+- [x] 新建 `ConversationContextResolver`，通过 `MemoryTimelineService` 查询最近 `dialogue_turn`。
+- [x] 先写最近值补全、本轮优先、tenant/session 请求边界、空历史和 RPC 异常测试。
+- [x] 返回新的 `RoutingDecision` 与新的 `AgentContext`，不原地覆盖本轮显式槽位。
+- [x] 把解析步骤接到 routing 之后、planning 之前。
 
 检查点：
 ```bash
@@ -36,12 +36,12 @@ mvn test -pl dish-gateway -am -s settings-test.xml -DfailIfNoTests=false
 
 ## M3：澄清短路与轮次持久化
 
-- [ ] 新建 `ConversationTurnWriter`，通过 `MemoryWriteService` 写 `SHORT_TERM_SESSION/dialogue_turn`。
-- [ ] 先写合同字段、内容截断、false/exception 降级测试。
-- [ ] 在 `ChatExecutionServiceImpl` 中对澄清请求返回结构化响应，确保不调用 planner、policy、event publisher 或 Agent。
-- [ ] 对正常、失败、审批、阻断和澄清结果统一记录轮次。
-- [ ] 新建 `ConversationMetricsService`，记录 conversation state 与 context outcome 的低基数指标。
-- [ ] 为主链增加上下文补全继续执行与澄清零执行测试。
+- [x] 新建 `ConversationTurnWriter`，通过 `MemoryWriteService` 写 `SHORT_TERM_SESSION/dialogue_turn`。
+- [x] 先写合同字段、内容截断、false/exception 降级测试。
+- [x] 在 `ChatExecutionServiceImpl` 中对澄清请求返回结构化响应，确保不调用 planner、policy、event publisher 或 Agent。
+- [x] 对正常、失败、审批、阻断和澄清结果统一记录轮次。
+- [x] 新建 `ConversationMetricsService`，记录 conversation state 与 context outcome 的低基数指标。
+- [x] 为主链增加上下文补全继续执行与澄清零执行测试。
 
 检查点：
 ```bash
@@ -50,11 +50,11 @@ mvn test -pl dish-gateway,dish-memory -am -s settings-test.xml -DfailIfNoTests=f
 
 ## M4：memory 合同回归、文档与验收
 
-- [ ] 补充 `dialogue_turn` 时间线 tenant/session 隔离与倒序读取集成测试。
-- [ ] 更新配置示例、README、DESIGN、roadmap、技术索引与 Phase 7 handoff。
-- [ ] 运行 Gateway + memory 定向测试、Phase 6 跨模块回归和主链编译。
-- [ ] 将真实命令、结果、制品、提交与剩余部署风险写入 ACCEPTANCE。
-- [ ] 完成工程基线检查和最终 diff 审计。
+- [x] 补充 `dialogue_turn` 时间线 tenant/session 隔离与倒序读取集成测试。
+- [x] 更新配置示例、README、DESIGN、roadmap、技术索引与 Phase 7 handoff。
+- [x] 运行 Gateway + memory 定向测试、Phase 6 跨模块回归和主链编译。
+- [x] 将真实命令、结果、制品、提交与剩余部署风险写入 ACCEPTANCE。
+- [x] 完成工程基线检查和最终 diff 审计。
 
 检查点：
 ```bash
