@@ -6,6 +6,7 @@
 
 以下文档属于当前或最近一次正式 phase planning 产出的 `technical-design`，默认可作为实现前的正式技术契约读取：
 
+- [phase-08-memory-governance-technical-design.md](phase-08-memory-governance-technical-design.md)：当前阶段的用户身份、偏好投影与生命周期契约
 - [phase-07-conversation-engine-technical-design.md](phase-07-conversation-engine-technical-design.md)：最近完成阶段的对话上下文与澄清技术契约
 - [phase-06-rag-technical-design.md](phase-06-rag-technical-design.md)：最近完成阶段的 RAG 2.0 技术契约
 - [elasticsearch-long-term-index-contract.md](elasticsearch-long-term-index-contract.md)：Phase 6 ES 物理索引、mapping、template、alias、bootstrap 与迁移的执行合同
