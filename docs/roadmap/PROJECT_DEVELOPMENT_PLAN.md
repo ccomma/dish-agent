@@ -17,7 +17,7 @@
 | Phase 5 | 全链路可观测与 Trace Bridge | 已完成 | v2.4-v2.5 |
 | Phase 6 | RAG 2.0 | 已完成 | v3.0 |
 | Phase 7 | 智能对话引擎 | 已完成 | v3.5 |
-| Phase 8 | 用户级记忆与生命周期治理 | 当前阶段 / 规划完成 | v3.5 |
+| Phase 8 | 用户级记忆与生命周期治理 | 实施完成 / 待合并 | v3.5 |
 | Phase 9 | 多模态与知识图谱 | 远期 | v4.0 |
 | Phase 10 | 平台化与评测体系 | 远期 | v4.0+ |
 
@@ -229,7 +229,7 @@ Phase 7 或后续 Agentic RAG 相关工作，默认建立在 Phase 6 已提供�
 
 ## 下一阶段与后续方向
 
-### 下一阶段 — Phase 8: 记忆系统升级
+### 已实施待合并 — Phase 8: 记忆系统升级
 
 目标：把记忆从“会话级可检索”推进到“用户级可复用、可治理、可清理”，为偏好承接、复购引导和推荐提供可信基础。
 
@@ -244,6 +244,8 @@ Phase 7 或后续 Agentic RAG 相关工作，默认建立在 Phase 6 已提供�
 - user profile / preference
 - 生命周期治理
 - 更稳定的跨会话知识承接
+
+实际落地采用 tenant + subject 联合边界：显式白名单 profile 与结构化 session summary 分离治理，无 subject 时不发生用户级读写；Redis 地址提供后可通过 `MEMORY_MODE=redis` 直接接入，真实集群原子 CAS、ACL/TLS 属于部署验收。
 
 ### Phase 9: 多模态与知识图谱
 

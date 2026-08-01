@@ -7,7 +7,7 @@
 4. `docs/testing/phase-08-memory-governance-test-plan.md`
 5. `docs/phases/phase-08-memory-governance/IMPLEMENTATION_PLAN.md`
 
-当前阶段：Phase 8 `用户级记忆与生命周期治理`，规划完成，待验证后实施。
+当前阶段：Phase 8 `用户级记忆与生命周期治理`，实施与 validation 修复完成，待提交合并。
 
 阶段目标：建立 tenant-scoped subject identity、版本化白名单偏好、结构化 session summary、TTL 和幂等删除；无 subject 时保持 session-only。
 
@@ -27,6 +27,6 @@ mvn test -pl dish-common,dish-control-api,dish-gateway,dish-memory -am -s settin
 mvn compile -pl dish-common,dish-control-api,dish-memory,dish-planner,dish-policy,dish-gateway,dish-agent-dish,dish-agent-workorder,dish-agent-chat -am -s settings-test.xml
 ```
 
-下一步：`product-validate` 已修复 summary 所有权与生命周期缺口；按实现计划 TDD，实施后再次验证。
+下一步：提交阶段实现，合并并推送 main，在 main 上复验后进入 Phase 9。
 
 上下文预算：默认只加载本 handoff、Phase 8 三件套、ADR-009 和相关代码。

@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 
 /**
  * Agent上下文 - 跨Agent状态传递载体
@@ -19,6 +21,7 @@ public class AgentContext implements Serializable {
     private IntentType intent;             // 当前意图
     private String userInput;              // 用户输入
     private String storeId;                // 门店ID
+    private String subjectId;              // 租户范围内的用户主体ID
     private String orderId;               // 订单ID
     private String dishName;               // 菜品名称
     private String refundReason;           // 退款原因
@@ -32,12 +35,14 @@ public class AgentContext implements Serializable {
     private String memorySource;
     private List<String> memorySnippets;
     private String approvalId;
+    private Map<String, List<String>> userPreferences;
 
     private AgentContext(Builder builder) {
         this.sessionId = builder.sessionId;
         this.intent = builder.intent;
         this.userInput = builder.userInput;
         this.storeId = builder.storeId;
+        this.subjectId = builder.subjectId;
         this.orderId = builder.orderId;
         this.dishName = builder.dishName;
         this.refundReason = builder.refundReason;
@@ -49,6 +54,7 @@ public class AgentContext implements Serializable {
         this.memorySource = builder.memorySource;
         this.memorySnippets = builder.memorySnippets != null ? new ArrayList<>(builder.memorySnippets) : new ArrayList<>();
         this.approvalId = builder.approvalId;
+        this.userPreferences = immutablePreferences(builder.userPreferences);
     }
 
     public static Builder builder() {
@@ -97,6 +103,7 @@ public class AgentContext implements Serializable {
     public IntentType getIntent() { return intent; }
     public String getUserInput() { return userInput; }
     public String getStoreId() { return storeId; }
+    public String getSubjectId() { return subjectId; }
     public String getOrderId() { return orderId; }
     public String getDishName() { return dishName; }
     public String getRefundReason() { return refundReason; }
@@ -109,6 +116,7 @@ public class AgentContext implements Serializable {
     public String getMemorySource() { return memorySource; }
     public List<String> getMemorySnippets() { return memorySnippets; }
     public String getApprovalId() { return approvalId; }
+    public Map<String, List<String>> getUserPreferences() { return userPreferences; }
 
     // Setters (returning new builder for immutable pattern)
     public AgentContext withIntent(IntentType intent) {
@@ -159,6 +167,7 @@ public class AgentContext implements Serializable {
             .intent(this.intent)
             .userInput(this.userInput)
             .storeId(this.storeId)
+            .subjectId(this.subjectId)
             .orderId(this.orderId)
             .dishName(this.dishName)
             .refundReason(this.refundReason)
@@ -169,7 +178,17 @@ public class AgentContext implements Serializable {
             .memoryHit(this.memoryHit)
             .memorySource(this.memorySource)
             .memorySnippets(this.memorySnippets)
-            .approvalId(this.approvalId);
+            .approvalId(this.approvalId)
+            .userPreferences(this.userPreferences);
+    }
+
+    private static Map<String, List<String>> immutablePreferences(Map<String, List<String>> preferences) {
+        if (preferences == null || preferences.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, List<String>> copied = new LinkedHashMap<>();
+        preferences.forEach((key, values) -> copied.put(key, values == null ? List.of() : List.copyOf(values)));
+        return Collections.unmodifiableMap(copied);
     }
 
     public static class Builder {
@@ -177,6 +196,7 @@ public class AgentContext implements Serializable {
         private IntentType intent;
         private String userInput;
         private String storeId;
+        private String subjectId;
         private String orderId;
         private String dishName;
         private String refundReason;
@@ -188,11 +208,13 @@ public class AgentContext implements Serializable {
         private String memorySource;
         private List<String> memorySnippets;
         private String approvalId;
+        private Map<String, List<String>> userPreferences;
 
         public Builder sessionId(String sessionId) { this.sessionId = sessionId; return this; }
         public Builder intent(IntentType intent) { this.intent = intent; return this; }
         public Builder userInput(String userInput) { this.userInput = userInput; return this; }
         public Builder storeId(String storeId) { this.storeId = storeId; return this; }
+        public Builder subjectId(String subjectId) { this.subjectId = subjectId; return this; }
         public Builder orderId(String orderId) { this.orderId = orderId; return this; }
         public Builder dishName(String dishName) { this.dishName = dishName; return this; }
         public Builder refundReason(String refundReason) { this.refundReason = refundReason; return this; }
@@ -204,6 +226,7 @@ public class AgentContext implements Serializable {
         public Builder memorySource(String memorySource) { this.memorySource = memorySource; return this; }
         public Builder memorySnippets(List<String> memorySnippets) { this.memorySnippets = memorySnippets; return this; }
         public Builder approvalId(String approvalId) { this.approvalId = approvalId; return this; }
+        public Builder userPreferences(Map<String, List<String>> userPreferences) { this.userPreferences = userPreferences; return this; }
 
         public AgentContext build() {
             return new AgentContext(this);

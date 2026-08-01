@@ -42,7 +42,7 @@
 
 - 单元与 service 测试使用可注入时钟/in-memory storage。
 - Redis 合同使用 recording template 验证 key、TTL 与 delete，不伪造真实集群结果。
-- 真实 IAM、Redis ACL/TLS、多实例原子性作为部署项。
+- 真实 IAM、Redis ACL/TLS、多实例原子 CAS 作为部署项；当前自动化只证明服务合同与 key/TTL 适配可接入。
 
 ## 验证命令
 

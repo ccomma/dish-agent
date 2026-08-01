@@ -12,29 +12,29 @@
 
 ## M1：身份与 RPC 合同
 
-- [ ] TDD 增加 `AgentContext.subjectId/userPreferences` 并保持 copy/API 兼容。
-- [ ] 新建 user-memory DTO 与 `UserMemoryService`。
-- [ ] 固定 validation、结果状态和不可变集合语义。
+- [x] TDD 增加 `AgentContext.subjectId/userPreferences` 并保持 copy/API 兼容。
+- [x] 新建 user-memory DTO 与 `UserMemoryService`。
+- [x] 固定 validation、结果状态和不可变集合语义。
 
 ## M2：profile 存储与治理
 
-- [ ] TDD 实现 preference 白名单与长度限制。
-- [ ] 实现 in-memory/Redis tenant+subject storage、版本冲突、TTL 与 codec。
-- [ ] 实现 profile 与 summary/index 的 get/upsert/delete，删除幂等且不触碰其他 memory layer。
+- [x] TDD 实现 preference 白名单与长度限制。
+- [x] 实现 in-memory/Redis tenant+subject storage、版本冲突、TTL 与 codec。
+- [x] 实现 profile 与 summary/index 的 get/upsert/delete，删除幂等且不触碰其他 memory layer。
 
 ## M3：Gateway 接入
 
-- [ ] HTTP 支持 `X-Subject-Id` 并严格校验。
-- [ ] 增加显式 profile CRUD 门面。
-- [ ] routing 后读取 profile 并装配上下文；无 subject 不调用，失败非阻断。
-- [ ] 有效对话结果后更新结构化 summary；无 subject、失败结果或 RPC 异常保持非阻断。
-- [ ] 增加低基数指标与 trace 日志。
+- [x] HTTP 支持 `X-Subject-Id` 并严格校验。
+- [x] 增加显式 profile CRUD 门面。
+- [x] routing 后读取 profile 并装配上下文；无 subject 不调用，失败非阻断。
+- [x] 有效对话结果后更新结构化 summary；无 subject、失败结果或 RPC 异常保持非阻断。
+- [x] 增加低基数指标与 trace 日志。
 
 ## M4：验证与关闭
 
-- [ ] 跑定向测试、Phase 6/7 回归和主线编译。
-- [ ] 使用 `product-validate` 拷打已实现合同并修复。
-- [ ] 更新 README、DESIGN、roadmap、HANDOFF、ACCEPTANCE。
+- [x] 跑定向测试、Phase 6/7 回归和主线编译。
+- [x] 使用 `product-validate` 拷打已实现合同并修复。
+- [x] 更新 README、DESIGN、roadmap、HANDOFF、ACCEPTANCE。
 - [ ] 提交、推送、合并 main 并在合并结果复验。
 
 ## 协调说明

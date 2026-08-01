@@ -15,6 +15,7 @@ import com.example.dish.gateway.conversation.ConversationState;
 import com.example.dish.gateway.conversation.ConversationTurnWriter;
 import com.example.dish.gateway.dto.GatewayResponse;
 import com.example.dish.gateway.observability.ConversationMetricsService;
+import com.example.dish.gateway.memory.UserMemoryGateway;
 import com.example.dish.gateway.service.ChatExecutionService;
 import com.example.dish.gateway.service.ExecutionEventPublisher;
 import com.example.dish.gateway.service.OrchestrationControlService;
@@ -59,9 +60,12 @@ public class ChatExecutionServiceImpl implements ChatExecutionService {
     private ConversationTurnWriter conversationTurnWriter;
     @Resource
     private ConversationMetricsService conversationMetricsService;
+    @Resource
+    private UserMemoryGateway userMemoryGateway;
 
     @Override
-    public GatewayResponse process(String userInput, String requestedSessionId, String requestStoreId, String traceId) {
+    public GatewayResponse process(String userInput, String requestedSessionId, String requestStoreId,
+                                   String subjectId, String traceId) {
         // 1. 校验用户消息，并补齐 sessionId。
         if (userInput == null || userInput.trim().isEmpty()) {
             GatewayResponse response = new GatewayResponse();
@@ -76,6 +80,9 @@ public class ChatExecutionServiceImpl implements ChatExecutionService {
 
         // 2. 先完成本轮路由，再从同租户、同 session 的短期轮次补全缺失槽位。
         RoutingDecision initialRouting = routingAgent.route(userInput, sessionId, requestStoreId, null);
+        if (userMemoryGateway != null) {
+            initialRouting = userMemoryGateway.enrich(initialRouting, subjectId, traceId);
+        }
         ConversationContextResolution resolution = conversationContextResolver.resolve(initialRouting, traceId);
         RoutingDecision routing = resolution.routing();
         conversationMetricsService.recordContext(resolution.outcome());
@@ -150,6 +157,9 @@ public class ChatExecutionServiceImpl implements ChatExecutionService {
         ConversationState state = ConversationState.valueOf(response.getConversationState());
         conversationMetricsService.recordRequest(state);
         conversationTurnWriter.write(routing, response, traceId);
+        if (userMemoryGateway != null) {
+            userMemoryGateway.recordSummary(routing, response, traceId);
+        }
         log.info("conversation outcome: sessionId={}, state={}, contextResolved={}, resolvedSlots={}, traceId={}",
                 routing.context().getSessionId(), state, response.isContextResolved(), response.getResolvedSlots(), traceId);
     }

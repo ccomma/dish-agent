@@ -7,7 +7,7 @@
 4. 当前任务代码与测试
 5. 必要时读取 ADR-009、DESIGN 和 roadmap
 
-当前阶段：Phase 8 `用户级记忆与生命周期治理`，规划包已通过实施前 validation gate，进入 TDD 实施。
+当前阶段：Phase 8 `用户级记忆与生命周期治理`，实施、product-validate 修复和主线验收完成，待提交合并。
 
 阶段目标：建立 tenant-scoped subject identity、结构化白名单偏好与 session summary、版本/TTL/删除治理；无 subject 时保持 session-only。
 
@@ -29,6 +29,6 @@ mvn test -pl dish-common,dish-control-api,dish-gateway,dish-memory -am -s settin
 mvn compile -pl dish-common,dish-control-api,dish-memory,dish-planner,dish-policy,dish-gateway,dish-agent-dish,dish-agent-workorder,dish-agent-chat -am -s settings-test.xml
 ```
 
-下一步：按 IMPLEMENTATION_PLAN TDD；实施后用 product-validate 再次拷打实现与合同一致性。
+下一步：提交并合并 Phase 8 到 main，main 复验后使用 product-plan 建立 Phase 9 执行包。
 
 上下文预算：默认只加载本 handoff、Phase 8 planning stack、ADR-009 和相关代码。

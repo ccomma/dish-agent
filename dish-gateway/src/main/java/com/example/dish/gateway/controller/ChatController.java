@@ -18,6 +18,7 @@ import static com.example.dish.gateway.config.TraceIdFilter.TRACE_HEADER;
 @RequestMapping("/api/chat")
 public class ChatController {
     private static final String STORE_HEADER = "X-Store-Id";
+    private static final String SUBJECT_HEADER = "X-Subject-Id";
 
     @Resource
     private ChatExecutionService chatExecutionService;
@@ -26,11 +27,12 @@ public class ChatController {
     public GatewayResponse process(@RequestBody ChatRequest request, HttpServletRequest httpServletRequest) {
         // 1. HTTP 层只负责提取请求头和兜底 traceId，主执行链路交给服务层。
         String requestStoreId = httpServletRequest.getHeader(STORE_HEADER);
+        String subjectId = httpServletRequest.getHeader(SUBJECT_HEADER);
         String traceId = httpServletRequest.getHeader(TRACE_HEADER);
         if (traceId == null || traceId.isBlank()) {
             traceId = "TRC-GW-" + UUID.randomUUID().toString().substring(0, 8);
         }
-        return chatExecutionService.process(request.getMessage(), request.getSessionId(), requestStoreId, traceId);
+        return chatExecutionService.process(request.getMessage(), request.getSessionId(), requestStoreId, subjectId, traceId);
     }
 
     @GetMapping("/health")

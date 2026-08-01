@@ -8,5 +8,10 @@ import com.example.dish.gateway.dto.GatewayResponse;
  */
 public interface ChatExecutionService {
 
-    GatewayResponse process(String userInput, String requestedSessionId, String requestStoreId, String traceId);
+    default GatewayResponse process(String userInput, String requestedSessionId, String requestStoreId, String traceId) {
+        return process(userInput, requestedSessionId, requestStoreId, null, traceId);
+    }
+
+    GatewayResponse process(String userInput, String requestedSessionId, String requestStoreId,
+                            String subjectId, String traceId);
 }

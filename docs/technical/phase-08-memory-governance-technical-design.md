@@ -64,7 +64,7 @@ session summary 由 Gateway 在一次对话得到有效业务结果后，以既�
 | subject/store 缺失或格式非法 | HTTP 400 / RPC 拒绝，不访问存储 |
 | profile read RPC 失败 | 聊天继续，记录 unavailable 指标 |
 | summary write RPC 失败 | 对话结果保持成功，记录 unavailable 指标并允许后续轮次重建 |
-| expectedVersion 冲突 | 返回 conflict，调用方重新读取后决定 |
+| expectedVersion 冲突 | 单实例/本地模式返回 conflict；Redis 多实例原子 CAS 留给真实集群部署验证，不宣称已完成 |
 | Redis 写失败 | 不返回伪成功；不修改已有投影 |
 | delete 重试 | 幂等成功 |
 | codec 不兼容 | 返回 unavailable 并告警，不猜测数据 |
