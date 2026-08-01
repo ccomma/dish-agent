@@ -1,6 +1,6 @@
 # CURRENT_HANDOFF.md
 
-当前阶段：Phase 9 `多模态资产与知识图谱`，实施前 validation gate 已通过，进入 TDD。
+当前阶段：Phase 9 `多模态资产与知识图谱`，实施与 validation 修复完成，进入验收。
 
 分支：`ccomma/phase-09-multimodal-knowledge-graph`。
 

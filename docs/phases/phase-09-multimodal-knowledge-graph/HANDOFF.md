@@ -1,6 +1,6 @@
 # Phase 9 交接文档
 
-当前阶段：Phase 9 `多模态资产与知识图谱`，规划与实施前 validation 完成，进入 TDD。
+当前阶段：Phase 9 `多模态资产与知识图谱`，实施与 product-validate 修复完成，进入验收。
 
 加载：DEVELOPMENT_FLOW → Phase 9 PRD → Technical → Test → IMPLEMENTATION_PLAN。
 
@@ -8,4 +8,4 @@
 
 分支：`ccomma/phase-09-multimodal-knowledge-graph`。
 
-下一步：按 IMPLEMENTATION_PLAN TDD；实施后再次 product-validate。
+下一步：主线测试/编译，更新 acceptance 后提交、合并和 main 复验。
