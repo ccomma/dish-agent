@@ -8,4 +8,4 @@ Gateway 写门面要求 `X-Operator-Id` 与包含 `platform-admin` 的 `X-Operat
 
 评测 observation 只保存 caseId、expected/actual intent、success、latencyMs、traceId；报告计算 successRate、intentAccuracy、p95Latency、sampleSize。datasetVersion/runId 不可静默覆盖。
 
-存储 seam 为 `PlatformGovernanceStore`；默认 in-memory，`memory.mode=redis` 时使用 `dish:platform:{tenant}:...` key 与版本化 codec。真实生产流量切换必须由部署系统调用 activate/resolve 合同，本阶段不自动改流量。
+存储 seam 为 `PlatformGovernanceStore`；默认 in-memory，`memory.mode=redis` 时使用 `dish:platform:{tenant}:...` key 与版本化 codec，release sequence 使用 Redis INCR，runId 使用 SETNX。真实生产流量切换必须由部署系统调用 activate/resolve 合同，本阶段不自动改流量；Redis 多实例 expectedVersion 原子 CAS 仍属于真实集群部署验收。
