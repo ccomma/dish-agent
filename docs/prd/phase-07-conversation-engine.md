@@ -51,6 +51,7 @@
 7. 正常单轮请求与既有公共 API 保持兼容；新增响应字段采用向后兼容的可选语义。
 8. 澄清请求不得创建 execution graph 或调用任何业务 Agent。
 9. 澄清、上下文补全和 memory 降级必须有低基数指标与 trace 日志，不得把业务标识写入 metric tag。
+10. `dialogue_turn` 必须使用独立、可配置的短期保留周期；生产 Redis 中不得因复用通用时间线而永久保留，也不得通过给混合时间线整体过期而误删审批或长期记录。
 
 ## 验收标准
 
@@ -59,10 +60,11 @@
 - 本轮明确提供的新订单号或菜品名优先于历史值。
 - 不同 session 或不同 store 的对话数据不能互相补全。
 - memory 服务不可用时，关键槽位缺失请求安全澄清，完整请求仍可继续执行。
+- Redis 模式下 `dialogue_turn` 使用专用 session 时间线并设置默认 12 小时 TTL，续写时刷新 TTL；通用审批与长期时间线不受该 TTL 影响。
 - Gateway 定向测试、相关跨模块测试和主微服务链编译通过。
 
 ## 依赖与假设
 
 - Phase 6 已提供统一 `dish-memory` 读取入口和稳定检索底座。
 - `MemoryTimelineService` 与 `MemoryWriteService` 是 Gateway 可依赖的唯一会话事实入口。
-- Redis 被视为生产多实例会话存储；本地 in-memory 模式仅用于开发与测试。
+- Redis 被视为生产多实例会话存储；本地 in-memory 模式仅用于开发与测试。对话轮次 TTL 由 `dish-memory` 自己配置和执行，不跨服务读取 Gateway 配置。

@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,9 @@ public class MemoryEntryStorage {
 
     @Value("${memory.mode:bootstrap}")
     private String memoryMode = "bootstrap";
+
+    @Value("${memory.short-term.dialogue-turn-ttl:12h}")
+    private Duration dialogueTurnTtl = Duration.ofHours(12);
 
     @Autowired(required = false)
     private StringRedisTemplate redisTemplate;
@@ -119,8 +123,14 @@ public class MemoryEntryStorage {
                 storageSource(memoryLayer, true)
         );
 
-        // 2. 同一条 entry 同时写入租户级和会话级时间线，满足聚合查询与会话查询两种入口。
+        // 2. 对话轮次进入独立短期键；其他记录仍同时写入租户级和会话级时间线。
         String encoded = MemoryStorageCodec.encode(entry);
+        if (isDialogueTurn(memoryLayer, memoryType)) {
+            String dialogueTurnKey = MemoryKeySupport.dialogueTurnTimelineKey(tenantId, sessionId);
+            redisTemplate.opsForZSet().add(dialogueTurnKey, encoded, sequence);
+            redisTemplate.expire(dialogueTurnKey, requirePositiveDialogueTurnTtl());
+            return;
+        }
         redisTemplate.opsForZSet().add(MemoryKeySupport.tenantTimelineKey(tenantId), encoded, sequence);
         redisTemplate.opsForZSet().add(MemoryKeySupport.sessionTimelineKey(tenantId, sessionId), encoded, sequence);
 
@@ -128,11 +138,27 @@ public class MemoryEntryStorage {
         memoryVectorIndexStorage.saveVector(entry);
     }
 
+    private boolean isDialogueTurn(MemoryLayer memoryLayer, String memoryType) {
+        return memoryLayer == MemoryLayer.SHORT_TERM_SESSION && "dialogue_turn".equals(memoryType);
+    }
+
+    private Duration requirePositiveDialogueTurnTtl() {
+        if (dialogueTurnTtl == null || dialogueTurnTtl.isZero() || dialogueTurnTtl.isNegative()) {
+            throw new IllegalStateException("memory.short-term.dialogue-turn-ttl must be positive");
+        }
+        return dialogueTurnTtl;
+    }
+
     List<MemoryEntry> queryRedisEntries(MemoryTimelineRequest request, int fetchSize) {
         // 读侧查询组件会在外层做过滤和 limit，这里只负责把原始 entry 列表取出来。
-        String key = StringUtils.isBlank(request.sessionId())
-                ? MemoryKeySupport.tenantTimelineKey(request.tenantId())
-                : MemoryKeySupport.sessionTimelineKey(request.tenantId(), request.sessionId());
+        String key;
+        if (isDialogueTurnQuery(request)) {
+            key = MemoryKeySupport.dialogueTurnTimelineKey(request.tenantId(), request.sessionId());
+        } else {
+            key = StringUtils.isBlank(request.sessionId())
+                    ? MemoryKeySupport.tenantTimelineKey(request.tenantId())
+                    : MemoryKeySupport.sessionTimelineKey(request.tenantId(), request.sessionId());
+        }
         var encodedEntries = redisTemplate.opsForZSet().reverseRange(key, 0, fetchSize - 1);
         if (encodedEntries == null || encodedEntries.isEmpty()) {
             return List.of();
@@ -142,6 +168,12 @@ public class MemoryEntryStorage {
                 .map(MemoryStorageCodec::decode)
                 .filter(Objects::nonNull)
                 .toList();
+    }
+
+    private boolean isDialogueTurnQuery(MemoryTimelineRequest request) {
+        return StringUtils.isNotBlank(request.sessionId())
+                && "dialogue_turn".equals(request.memoryType())
+                && (request.memoryLayer() == null || request.memoryLayer() == MemoryLayer.SHORT_TERM_SESSION);
     }
 
     List<MemoryEntry> collectEntries(String tenantId, String sessionId) {

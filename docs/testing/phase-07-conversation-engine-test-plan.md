@@ -12,6 +12,7 @@
 4. memory 不可用时错误猜测上下文或阻断完整请求。
 5. 对话轮次写入失败改变正常业务响应。
 6. 新响应字段破坏既有聚合和序列化行为。
+7. Redis 中的短期对话永久保留，或错误复用通用 session TTL 导致审批/长期时间线被连带删除。
 
 ## 分层测试策略
 
@@ -34,6 +35,8 @@
 - `dialogue_turn` 写入后可按 store/session 倒序读取。
 - 不同 store、不同 session 查询结果隔离。
 - limit 生效，metadata 原样保留。
+- Redis 模式下 `dialogue_turn` 只写专用 session ZSET，并设置/刷新正数 TTL。
+- 审批和其他 memory type 仍写通用 tenant/session 时间线，不继承 dialogue-turn TTL。
 
 ### 回归测试
 
@@ -52,6 +55,8 @@
 | memory RPC 异常但本轮字段完整 | 正常继续，context source 标记 unavailable |
 | memory RPC 异常且本轮字段不完整 | 安全澄清 |
 | 不同 session 有旧订单号 | 不补全 |
+| Redis 续写同一 session 的 dialogue turn | 专用键 TTL 刷新，记录保持倒序可读 |
+| Redis 写入 approval entry | 仍进入通用时间线，不设置 dialogue-turn TTL |
 
 ## Fixture 与环境
 

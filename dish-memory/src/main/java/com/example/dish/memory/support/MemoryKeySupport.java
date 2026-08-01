@@ -23,6 +23,10 @@ public final class MemoryKeySupport {
         return "dish:memory:" + tenantId + ":session:" + sessionId + ":timeline";
     }
 
+    public static String dialogueTurnTimelineKey(String tenantId, String sessionId) {
+        return "dish:memory:" + tenantId + ":session:" + sessionId + ":dialogue-turns";
+    }
+
     public static String approvalKey(String tenantId, String sessionId, String approvalId) {
         return "dish:memory:" + tenantId + ":session:" + sessionId + ":approval:" + approvalId;
     }

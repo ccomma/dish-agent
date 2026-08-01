@@ -110,6 +110,7 @@ mvn spring-boot:run -pl dish-memory -s settings-test.xml
 
 - `CONVERSATION_CONTEXT_MAX_TURNS`：同 store/session 最多读取的最近对话轮次，默认 `12`。
 - `CONVERSATION_TURN_MAX_CONTENT_LENGTH`：单条 `dialogue_turn` 内容上限，默认 `512`。
+- `MEMORY_DIALOGUE_TURN_TTL`：Redis 专用对话时间线的保留周期，默认 `12h`，必须为正数。
 - 对话事实统一通过 `dish-memory` 的 Dubbo 契约读写；真实 Redis、Nacos 与服务地址按部署环境提供。
 
 ### 常用命令

@@ -87,7 +87,9 @@ planId, traceId, sessionId, storeId
 
 ## 状态与生命周期
 
-- 会话生命周期沿用 `session.store.ttl-hours`；Redis session 负责门店绑定，memory timeline 负责轮次事实。
+- Redis session 负责门店绑定，memory timeline 负责轮次事实。两者默认都为 12 小时，但分别由所属服务配置，避免跨服务配置耦合。
+- `dialogue_turn` 在 Redis 使用专用 session ZSET：`dish:memory:{tenantId}:session:{sessionId}:dialogue-turns`，写入后设置并刷新 `memory.short-term.dialogue-turn-ttl`。
+- 专用键不进入混合 tenant/session 时间线，避免永久保留对话正文，也避免对通用时间线设置 TTL 后误删审批或长期记录。
 - 查询必须携带 storeId 作为 tenantId，并携带 sessionId。
 - 最近轮次数默认 12，可通过 `conversation.context.max-turns` 配置，限制反序列化与错误承接范围。
 - Phase 7 不做用户级跨 session 迁移。
@@ -100,6 +102,7 @@ planId, traceId, sessionId, storeId
 | timeline 返回空 | 同上，不视为系统失败 |
 | entry metadata 类型异常 | 跳过该字段，继续扫描更早轮次 |
 | turn write RPC 失败 | 保留业务响应，warning 带 sessionId/traceId |
+| dialogue turn TTL 配置为零或负数 | 拒绝启动/写入配置，避免意外永久保留 |
 | 用户本轮值与历史冲突 | 使用本轮值，不产生冲突错误 |
 | 澄清请求 | 不调用 planner、policy、Agent，不创建 execution graph |
 
@@ -110,6 +113,7 @@ planId, traceId, sessionId, storeId
 - tenant/store 和 session 双重过滤是强制边界。
 - 订单号只在同 session 短期记忆中承接；不提升为长期知识。
 - Redis 是生产默认外部中间件；未配置时的 in-memory 行为只作为本地可运行降级。
+- `MEMORY_DIALOGUE_TURN_TTL` 默认 `12h`；生产环境可按隐私和容量政策缩短，但不得关闭过期。
 - 不增加 LLM 调用，避免上下文解析引入新的成本和非确定性。
 
 ## 测试影响
@@ -119,6 +123,7 @@ planId, traceId, sessionId, storeId
 - Writer 单元测试：合同字段、截断、写失败不抛出。
 - Chat 主链测试：澄清短路、上下文补全后继续、轮次写入。
 - Memory 集成测试：`dialogue_turn` 时间线按 tenant/session 隔离且倒序返回。
+- Redis 存储合同测试：对话轮次只进入专用键、TTL 被设置/刷新，审批和其他时间线仍走原键且不继承该 TTL。
 
 ## 取舍与拒绝方案
 
