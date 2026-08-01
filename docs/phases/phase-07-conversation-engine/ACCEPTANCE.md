@@ -31,6 +31,19 @@ git diff --check
 - 仓库全量测试运行到历史示例模块 `langchain4j-enterprise` 时失败：137 tests 中 22 errors，均由缺少本地 `config.properties` 引起；在此之前的核心模块全部成功。该问题不由 Phase 7 引入，也不作为核心微服务阶段验收的伪通过项。
 - `git diff --check` 无 whitespace error。
 
+## 关闭后拷打与修复
+
+2026-08-01 使用 `product-validate` 反向检查时发现：设计声称对话轮次沿用会话 TTL，但 Redis 实现把 `dialogue_turn` 写入无 TTL 的通用 ZSET，存在永久保留和陈旧槽位复用风险。
+
+修复结论：
+
+- 生命周期 owner 保持为 `dish-memory`，不把 Redis 策略泄漏给 Gateway。
+- `dialogue_turn` 改写到 `dish:memory:{tenantId}:session:{sessionId}:dialogue-turns` 专用 ZSET。
+- 每次写入设置/刷新 `MEMORY_DIALOGUE_TURN_TTL`，默认 `12h` 且必须为正数。
+- 精确的同 session `dialogue_turn` 查询路由到专用键；审批和其他记录继续使用通用时间线，不继承对话 TTL。
+- 新增 Redis 存储合同测试，分别覆盖专用写入与 TTL、专用读取、审批不受影响。
+- 修复后验证：`dish-gateway` 47 tests、`dish-memory` 70 tests，均为 0 failure / 0 error；10 模块主微服务链编译成功，`git diff --check` 通过。
+
 ## 最终制品
 
 - `docs/prd/phase-07-conversation-engine.md`
