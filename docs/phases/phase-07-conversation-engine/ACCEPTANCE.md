@@ -50,7 +50,9 @@ git diff --check
 - 规划基线提交：`9b2e12f`
 - 实现分支：`phase-07-conversation-engine`
 - 实现提交：`4d07f1d`
-- 验收文档、远端分支、merge 与 closeout hash 在收尾提交后补齐。
+- 验收提交：`795b61a`
+- 合并提交：`3deda34`
+- `origin/phase-07-conversation-engine` 已保留为阶段证据；最终关闭文档随 `main` 收尾提交推送。
 
 ## 剩余风险
 
