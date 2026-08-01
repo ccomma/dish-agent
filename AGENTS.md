@@ -6,7 +6,7 @@
 
 1. [docs/context/CURRENT_HANDOFF.md](docs/context/CURRENT_HANDOFF.md)
 2. 当前阶段 handoff：
-   [docs/phases/phase-09-multimodal-knowledge-graph/HANDOFF.md](docs/phases/phase-09-multimodal-knowledge-graph/HANDOFF.md)
+   [docs/phases/phase-10-platform-evaluation/HANDOFF.md](docs/phases/phase-10-platform-evaluation/HANDOFF.md)
 3. 在进入正式实现、阶段切换或中途重规划前，读取
    [docs/process/DEVELOPMENT_FLOW.md](docs/process/DEVELOPMENT_FLOW.md)
 4. 需要 `docs/` 目录 ownership 与辅助文档处理规则时，读取

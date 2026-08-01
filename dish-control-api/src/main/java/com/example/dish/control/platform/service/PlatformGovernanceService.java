@@ -1,0 +1,2 @@
+package com.example.dish.control.platform.service; import com.example.dish.control.platform.model.*;
+public interface PlatformGovernanceService { PlatformWriteResult upsertRelease(AgentReleaseUpsertRequest r); ReleaseResolveResult resolveRelease(ReleaseResolveRequest r); PlatformWriteResult upsertTool(ToolRegistrationUpsertRequest r); ToolResolveResult isToolAllowed(ToolResolveRequest r); EvaluationSubmitResult submitEvaluation(EvaluationRunSubmitRequest r); EvaluationSubmitResult getQualityReport(QualityReportQuery q); }
