@@ -6,7 +6,7 @@
 
 - 已完成：微服务底座、Control Plane、双层记忆、Execution Runtime、全链路可观测
 - 已完成：Phase 6 `RAG 2.0` 已实施、验收并合并到 `main`
-- 下一阶段：Phase 7 `智能对话引擎` 待建立正式规划包后启动
+- 当前阶段：Phase 7 `智能对话引擎` 已完成规划，进入正式实施
 
 ## 阅读路径
 
@@ -34,16 +34,15 @@
 1. 如果通过 agent 续接：先读 [AGENTS.md](AGENTS.md) 或 [CLAUDE.md](CLAUDE.md)
 2. [docs/context/CURRENT_HANDOFF.md](docs/context/CURRENT_HANDOFF.md)
 3. [docs/process/DEVELOPMENT_FLOW.md](docs/process/DEVELOPMENT_FLOW.md)
-4. [docs/phases/phase-06-rag-2.0/HANDOFF.md](docs/phases/phase-06-rag-2.0/HANDOFF.md)（最近完成阶段；Phase 7 尚未启动）
+4. [docs/phases/phase-07-conversation-engine/HANDOFF.md](docs/phases/phase-07-conversation-engine/HANDOFF.md)
 
 ### 我想看当前阶段设计细节
 
-- [docs/prd/phase-06-rag-2.0.md](docs/prd/phase-06-rag-2.0.md)
-- [docs/technical/phase-06-rag-technical-design.md](docs/technical/phase-06-rag-technical-design.md)
-- [docs/technical/elasticsearch-long-term-index-contract.md](docs/technical/elasticsearch-long-term-index-contract.md)
-- [docs/testing/phase-06-rag-2.0-test-plan.md](docs/testing/phase-06-rag-2.0-test-plan.md)
-- [docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md](docs/phases/phase-06-rag-2.0/IMPLEMENTATION_PLAN.md)
-- [docs/phases/phase-06-rag-2.0/ACCEPTANCE.md](docs/phases/phase-06-rag-2.0/ACCEPTANCE.md)
+- [docs/prd/phase-07-conversation-engine.md](docs/prd/phase-07-conversation-engine.md)
+- [docs/technical/phase-07-conversation-engine-technical-design.md](docs/technical/phase-07-conversation-engine-technical-design.md)
+- [docs/testing/phase-07-conversation-engine-test-plan.md](docs/testing/phase-07-conversation-engine-test-plan.md)
+- [docs/phases/phase-07-conversation-engine/IMPLEMENTATION_PLAN.md](docs/phases/phase-07-conversation-engine/IMPLEMENTATION_PLAN.md)
+- [docs/phases/phase-07-conversation-engine/ACCEPTANCE.md](docs/phases/phase-07-conversation-engine/ACCEPTANCE.md)
 
 `docs/` 目录的 ownership 与辅助目录规则见 [docs/README.md](docs/README.md)。
 

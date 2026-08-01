@@ -16,7 +16,7 @@
 | Phase 4 | Execution Runtime 与回放 | 已完成 | v2.3 |
 | Phase 5 | 全链路可观测与 Trace Bridge | 已完成 | v2.4-v2.5 |
 | Phase 6 | RAG 2.0 | 已完成 | v3.0 |
-| Phase 7 | 智能对话引擎 | 下一阶段 / 待规划 | v3.5 |
+| Phase 7 | 智能对话引擎 | 当前阶段 / 实施中 | v3.5 |
 | Phase 8 | 记忆系统升级 | 后续 | v3.5 |
 | Phase 9 | 多模态与知识图谱 | 远期 | v4.0 |
 | Phase 10 | 平台化与评测体系 | 远期 | v4.0+ |
@@ -189,7 +189,7 @@ Phase 7 或后续 Agentic RAG 相关工作，默认建立在 Phase 6 已提供�
 
 ## 下一阶段与后续方向
 
-### Phase 7: 智能对话引擎
+### 当前阶段 — Phase 7: 智能对话引擎
 
 目标：把点餐问答、多轮澄清、上下文承接和模糊指代处理做成更稳定的对话执行层，并开始引入更强的执行语义增强，让“顾客 / 服务员如何自然地把请求说完整”成为正式能力。
 
@@ -200,9 +200,25 @@ Phase 7 或后续 Agentic RAG 相关工作，默认建立在 Phase 6 已提供�
 
 这一阶段主要吸收的长期方向包括：
 
-- 更强的对话澄清与上下文补全
-- 更复杂的执行节点语义
-- 在 execution plan 上逐步尝试更强的 fallback / retry / branch 组织方式
+- 同 store、同 session 的确定性业务槽位补全
+- 关键槽位不足时在 planner 前结构化澄清
+- 对话轮次短期持久化、失败降级与 trace 证据
+
+阶段输出：
+
+- Gateway 对话上下文解析与澄清门
+- `dish-memory` 的 `dialogue_turn` 会话事实
+- 对调用方向后兼容的 conversation state
+- tenant/session 隔离与完整验收证据
+
+退出条件：
+
+- 本轮显式值优先，历史只补缺失槽位
+- 库存、订单和退款的关键槽位缺失不会进入执行链
+- memory 不可用时不猜测上下文，写入失败不覆盖业务响应
+- Phase 6 检索主链无回归，Phase 7 acceptance 记录真实证据
+
+动态执行节点、通用 fallback/retry graph 和跨 session 用户记忆不并入本阶段，分别留给后续执行语义与 Phase 8。
 
 ### Phase 8: 记忆系统升级
 
