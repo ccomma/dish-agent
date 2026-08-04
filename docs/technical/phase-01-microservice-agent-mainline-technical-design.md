@@ -88,7 +88,7 @@ Phase 1 的 Gateway 主要承担：
 
 当前代码证据主要在：
 
-- [DishReActEngine.java](/Users/ccomma/Desktop/dish-agent/dish-agent-dish/src/main/java/com/example/dish/service/DishReActEngine.java)
+- [DishReActEngine.java](../../dish-agent-dish/src/main/java/com/example/dish/service/DishReActEngine.java)
 - `rag/` 相关目录
 
 ### `dish-agent-workorder`
@@ -149,9 +149,9 @@ Phase 1 明确处理的失败模式包括：
 
 现有测试锚点：
 
-- [RoutingAgentTest.java](/Users/ccomma/Desktop/dish-agent/dish-gateway/src/test/java/com/example/dish/gateway/agent/RoutingAgentTest.java)
-- [ChatExecutionServiceImplTest.java](/Users/ccomma/Desktop/dish-agent/dish-gateway/src/test/java/com/example/dish/gateway/service/impl/ChatExecutionServiceImplTest.java)
-- [MockWorkOrderBackendGatewayTest.java](/Users/ccomma/Desktop/dish-agent/dish-agent-workorder/src/test/java/com/example/dish/tools/backend/MockWorkOrderBackendGatewayTest.java)
+- [RoutingAgentTest.java](../../dish-gateway/src/test/java/com/example/dish/gateway/agent/RoutingAgentTest.java)
+- [ChatExecutionServiceImplTest.java](../../dish-gateway/src/test/java/com/example/dish/gateway/service/impl/ChatExecutionServiceImplTest.java)
+- [MockWorkOrderBackendGatewayTest.java](../../dish-agent-workorder/src/test/java/com/example/dish/tools/backend/MockWorkOrderBackendGatewayTest.java)
 
 ## Trade-off 与未选方案
 

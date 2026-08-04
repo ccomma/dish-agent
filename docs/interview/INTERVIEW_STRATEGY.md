@@ -1,5 +1,7 @@
 # dish-agent 面试展示策略
 
+> 状态：历史策略快照。本文形成于 Phase 6–10 完成前，用于保留当时的展示收敛思路；当前项目事实与下一步判断以 [INTERVIEW_PROJECT_COGNITION_CARD.md](INTERVIEW_PROJECT_COGNITION_CARD.md)、[CURRENT_HANDOFF.md](../context/CURRENT_HANDOFF.md) 和正式 roadmap 为准。
+
 ## 目标
 
 在未来 1 个月内，把 `dish-agent` 从“技术上已经有深度的 Agent 平台”收敛成“能够在餐饮 SaaS / AI Agent 面试中稳定讲清价值、问题、方案和结果的高说服力样板项目”。

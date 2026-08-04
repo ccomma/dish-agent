@@ -1,8 +1,10 @@
 # dish-agent 面试导向阶段计划
 
+> 状态：历史展示计划。文中的 Stage 顺序用于解释 Phase 6–10 之前的面试投入判断，不是当前待执行计划；当前 Phase 1–10 已关闭。
+
 ## 说明
 
-这不是正式产品 roadmap 的 source of truth，而是“未来 1 个月如何最高效提升面试说服力”的推进顺序。
+这不是正式产品 roadmap 的 source of truth，而是当时“未来 1 个月如何最高效提升面试说服力”的推进顺序。
 
 正式 phase 顺序仍以 [docs/roadmap/PROJECT_DEVELOPMENT_PLAN.md](../roadmap/PROJECT_DEVELOPMENT_PLAN.md) 为准；本文只负责面试导向的优先级、时间预算和性价比判断。
 

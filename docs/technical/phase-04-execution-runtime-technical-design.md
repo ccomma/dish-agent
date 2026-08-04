@@ -59,10 +59,10 @@ Gateway execution
 
 Phase 4 的稳定对外契约主要落在 `dish-control-api`：
 
-- [ExecutionRuntimeWriteService.java](/Users/ccomma/Desktop/dish-agent/dish-control-api/src/main/java/com/example/dish/control/execution/service/ExecutionRuntimeWriteService.java)
+- [ExecutionRuntimeWriteService.java](../../dish-control-api/src/main/java/com/example/dish/control/execution/service/ExecutionRuntimeWriteService.java)
   - `initialize(ExecutionGraphSnapshotWriteRequest)`
   - `appendEvent(ExecutionEventAppendRequest)`
-- [ExecutionRuntimeReadService.java](/Users/ccomma/Desktop/dish-agent/dish-control-api/src/main/java/com/example/dish/control/execution/service/ExecutionRuntimeReadService.java)
+- [ExecutionRuntimeReadService.java](../../dish-control-api/src/main/java/com/example/dish/control/execution/service/ExecutionRuntimeReadService.java)
   - `latest(ExecutionLatestQueryRequest)`
   - `graph(ExecutionGraphQueryRequest)`
   - `replay(ExecutionReplayQueryRequest)`
@@ -80,14 +80,14 @@ Phase 4 的稳定对外契约主要落在 `dish-control-api`：
 
 Phase 4 的运行态在 `dish-memory` 中由以下结构承接：
 
-- [ExecutionRuntimeState.java](/Users/ccomma/Desktop/dish-agent/dish-memory/src/main/java/com/example/dish/memory/model/ExecutionRuntimeState.java)
+- [ExecutionRuntimeState.java](../../dish-memory/src/main/java/com/example/dish/memory/model/ExecutionRuntimeState.java)
   - `graph`
   - `events`
-- [ExecutionRuntimeStorage.java](/Users/ccomma/Desktop/dish-agent/dish-memory/src/main/java/com/example/dish/memory/storage/ExecutionRuntimeStorage.java)
+- [ExecutionRuntimeStorage.java](../../dish-memory/src/main/java/com/example/dish/memory/storage/ExecutionRuntimeStorage.java)
   - 保存 execution 状态
   - 维护 session 最新 execution 索引
   - 维护 plan 到 execution 的索引
-- [ExecutionRuntimeGraphProjector.java](/Users/ccomma/Desktop/dish-agent/dish-memory/src/main/java/com/example/dish/memory/runtime/ExecutionRuntimeGraphProjector.java)
+- [ExecutionRuntimeGraphProjector.java](../../dish-memory/src/main/java/com/example/dish/memory/runtime/ExecutionRuntimeGraphProjector.java)
   - 根据事件流推导最新 graph 视图
 
 生命周期分成两段：
@@ -106,7 +106,7 @@ Phase 4 的运行态在 `dish-memory` 中由以下结构承接：
 
 ### 写服务门面只做写入协调
 
-[ExecutionRuntimeWriteServiceImpl.java](/Users/ccomma/Desktop/dish-agent/dish-memory/src/main/java/com/example/dish/memory/service/impl/ExecutionRuntimeWriteServiceImpl.java) 只负责：
+[ExecutionRuntimeWriteServiceImpl.java](../../dish-memory/src/main/java/com/example/dish/memory/service/impl/ExecutionRuntimeWriteServiceImpl.java) 只负责：
 
 - 校验写请求
 - 保存 graph 初始化状态
@@ -122,7 +122,7 @@ Phase 4 的运行态在 `dish-memory` 中由以下结构承接：
 
 ### 读服务门面只做查询协调
 
-[ExecutionRuntimeReadServiceImpl.java](/Users/ccomma/Desktop/dish-agent/dish-memory/src/main/java/com/example/dish/memory/service/impl/ExecutionRuntimeReadServiceImpl.java) 只负责：
+[ExecutionRuntimeReadServiceImpl.java](../../dish-memory/src/main/java/com/example/dish/memory/service/impl/ExecutionRuntimeReadServiceImpl.java) 只负责：
 
 - latest / graph / replay 三种查询入口
 - 装配当前 graph 视图
@@ -135,7 +135,7 @@ Phase 4 的运行态在 `dish-memory` 中由以下结构承接：
 
 ### Gateway 负责执行恢复
 
-[ExecutionResumeServiceImpl.java](/Users/ccomma/Desktop/dish-agent/dish-gateway/src/main/java/com/example/dish/gateway/service/impl/ExecutionResumeServiceImpl.java) 体现了 Phase 4 一个很关键的业务价值：审批通过或拒绝之后，系统不是重新“猜测怎么继续”，而是基于已持久化 graph 找到待执行节点并恢复。
+[ExecutionResumeServiceImpl.java](../../dish-gateway/src/main/java/com/example/dish/gateway/service/impl/ExecutionResumeServiceImpl.java) 体现了 Phase 4 一个很关键的业务价值：审批通过或拒绝之后，系统不是重新“猜测怎么继续”，而是基于已持久化 graph 找到待执行节点并恢复。
 
 这说明 Phase 4 的 runtime 不是只为了展示，而是实实在在支撑：
 
@@ -188,8 +188,8 @@ Phase 4 虽然不直接拥有完整可观测平台，但必须为后续观测层
 
 当前代码里已经有相应回归测试基础，例如：
 
-- [ExecutionRuntimeServiceImplTest.java](/Users/ccomma/Desktop/dish-agent/dish-memory/src/test/java/com/example/dish/memory/service/impl/ExecutionRuntimeServiceImplTest.java)
-- [ControlPlaneQueryServiceImplTest.java](/Users/ccomma/Desktop/dish-agent/dish-gateway/src/test/java/com/example/dish/gateway/service/impl/ControlPlaneQueryServiceImplTest.java)
+- [ExecutionRuntimeServiceImplTest.java](../../dish-memory/src/test/java/com/example/dish/memory/service/impl/ExecutionRuntimeServiceImplTest.java)
+- [ControlPlaneQueryServiceImplTest.java](../../dish-gateway/src/test/java/com/example/dish/gateway/service/impl/ControlPlaneQueryServiceImplTest.java)
 
 ## Trade-off 与未选方案
 
@@ -222,6 +222,6 @@ Phase 4 交付的不是最终形态，而是一个稳定底座。后续能力都
 
 需要明确的一点是：
 
-- [ADR-004-graph-based-execution.md](/Users/ccomma/Desktop/dish-agent/docs/adr/ADR-004-graph-based-execution.md) 描述的是更强的未来演进方向
+- [ADR-004-graph-based-execution.md](../../docs/adr/ADR-004-graph-based-execution.md) 描述的是更强的未来演进方向
 - 它不等于 Phase 4 当时已经完整交付的执行语义
 - 当前 Phase 4 的正式历史交付，应以“Execution Runtime、事件流与 replay 底座”来理解

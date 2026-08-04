@@ -109,7 +109,7 @@ Gateway 在这一阶段新增的不是“更多业务逻辑”，而是：
 
 对应实现核心在：
 
-- [OrchestrationControlServiceImpl.java](/Users/ccomma/Desktop/dish-agent/dish-gateway/src/main/java/com/example/dish/gateway/service/impl/OrchestrationControlServiceImpl.java)
+- [OrchestrationControlServiceImpl.java](../../dish-gateway/src/main/java/com/example/dish/gateway/service/impl/OrchestrationControlServiceImpl.java)
 
 ## 核心数据流与接口契约
 
@@ -176,10 +176,10 @@ Phase 2 明确需要处理的失败模式包括：
 
 现有测试锚点：
 
-- [ExecutionPlannerServiceImplTest.java](/Users/ccomma/Desktop/dish-agent/dish-planner/src/test/java/com/example/dish/planner/service/impl/ExecutionPlannerServiceImplTest.java)
-- [PolicyDecisionServiceImplTest.java](/Users/ccomma/Desktop/dish-agent/dish-policy/src/test/java/com/example/dish/policy/service/impl/PolicyDecisionServiceImplTest.java)
-- [OrchestrationControlServiceImplTest.java](/Users/ccomma/Desktop/dish-agent/dish-gateway/src/test/java/com/example/dish/gateway/service/impl/OrchestrationControlServiceImplTest.java)
-- [ControlPlaneQueryServiceImplTest.java](/Users/ccomma/Desktop/dish-agent/dish-gateway/src/test/java/com/example/dish/gateway/service/impl/ControlPlaneQueryServiceImplTest.java)
+- [ExecutionPlannerServiceImplTest.java](../../dish-planner/src/test/java/com/example/dish/planner/service/impl/ExecutionPlannerServiceImplTest.java)
+- [PolicyDecisionServiceImplTest.java](../../dish-policy/src/test/java/com/example/dish/policy/service/impl/PolicyDecisionServiceImplTest.java)
+- [OrchestrationControlServiceImplTest.java](../../dish-gateway/src/test/java/com/example/dish/gateway/service/impl/OrchestrationControlServiceImplTest.java)
+- [ControlPlaneQueryServiceImplTest.java](../../dish-gateway/src/test/java/com/example/dish/gateway/service/impl/ControlPlaneQueryServiceImplTest.java)
 
 ## Trade-off 与未选方案
 

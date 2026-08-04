@@ -84,7 +84,7 @@
 
 ### Phase 3: 双层记忆与召回基础
 
-完成 Redis 时间线 + Milvus 向量库的双层记忆结构，并建立召回解释能力。
+完成 Redis 时间线与可替换 dense provider 的双层记忆结构，并建立召回解释能力；当前 portable 实现支持 InMemory / Milvus，ES 实现由后续 Phase 6 在同一防腐边界内接入。
 
 这一阶段真正解决的问题是：执行链需要一套统一的“记忆与知识读取入口”，否则 preview、RAG、长期知识和后续治理都只能各自维护私有状态。
 
@@ -298,7 +298,7 @@ Phase 7-10 不是把旧历史文档里所有设想原样搬过来，而是把当
 
 ## 关于 Agentic RAG 的位置
 
-Agentic RAG 是 Phase 6 完成后的后续方向，不是当前 phase 的执行内容。现有 discovery 文档已经被吸收为未来规划输入：
+Agentic RAG 是建立在 Phase 6 检索底座之上的候选后续方向，不属于任何已关闭 phase 的执行内容。现有 discovery 文档已经被吸收为未来规划输入：
 
 - 产品输入：`docs/discovery/PRODUCT_BRIEF.md`
 - 探索性技术草稿：`docs/discovery/AGENTIC_RAG_DESIGN.md`

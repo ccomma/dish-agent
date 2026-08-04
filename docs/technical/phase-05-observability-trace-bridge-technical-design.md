@@ -82,7 +82,7 @@ Phase 5 已明确统一约定：
 
 对应代码与配置锚点包括：
 
-- [TraceIdFilter.java](/Users/ccomma/Desktop/dish-agent/dish-gateway/src/main/java/com/example/dish/gateway/config/TraceIdFilter.java)
+- [TraceIdFilter.java](../../dish-gateway/src/main/java/com/example/dish/gateway/config/TraceIdFilter.java)
 - 各模块 `application.yml` 中的 trace header 配置
 
 ### Mission Control 与 Trace Bridge
@@ -161,10 +161,10 @@ Phase 5 需要显式处理的失败模式包括：
 
 现有测试和资源锚点：
 
-- [ExecutionMetricsServiceTest.java](/Users/ccomma/Desktop/dish-agent/dish-gateway/src/test/java/com/example/dish/gateway/observability/ExecutionMetricsServiceTest.java)
-- [ops/observability/README.md](/Users/ccomma/Desktop/dish-agent/ops/observability/README.md)
-- [dish-agent-mission-control.json](/Users/ccomma/Desktop/dish-agent/ops/observability/grafana/dashboards/dish-agent-mission-control.json)
-- [control-dashboard.html](/Users/ccomma/Desktop/dish-agent/dish-gateway/src/main/resources/static/control-dashboard.html)
+- [ExecutionMetricsServiceTest.java](../../dish-gateway/src/test/java/com/example/dish/gateway/observability/ExecutionMetricsServiceTest.java)
+- [ops/observability/README.md](../../ops/observability/README.md)
+- [dish-agent-mission-control.json](../../ops/observability/grafana/dashboards/dish-agent-mission-control.json)
+- [control-dashboard.html](../../dish-gateway/src/main/resources/static/control-dashboard.html)
 
 ## Trade-off 与未选方案
 

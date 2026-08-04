@@ -25,6 +25,8 @@ git diff --check
 - 2026-08-01：10 个主线模块编译 `BUILD SUCCESS`，`git diff --check` 通过。
 - 仓库全量 `mvn test` 仍会在 `langchain4j-enterprise` 因测试构造器依赖 `config.properties`/外部模型 HTTP 而失败；不属于正式微服务主线，未伪造外部服务结果。
 
+后续基线更新：2026-08-04 在 `main` 合并代码审查加固后，`mvn test -s settings-test.xml` 的 12 个 reactor 模块全部 `BUILD SUCCESS`；上述全量测试失败已修复，不再是当前风险。
+
 ## 最终制品
 
 - Phase 8 PRD、技术设计、测试计划、ADR-009、实现计划
@@ -43,5 +45,5 @@ git diff --check
 
 - 真实 IAM header 防伪、Redis ACL/TLS 与集群一致性需部署验证。
 - Redis 多实例原子 CAS 尚未在真实集群验证；当前单实例合同会明确返回版本冲突。
-- `langchain4j-enterprise` 测试未隔离本地配置与外部模型调用，导致仓库全量 test 非绿色。
+- 阶段验收时存在的 `langchain4j-enterprise` 离线测试问题已在后续基线消除；真实外部模型调用仍需显式配置并单独验证。
 - 自动偏好抽取和推荐属于后续能力。

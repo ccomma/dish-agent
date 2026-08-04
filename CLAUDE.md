@@ -5,7 +5,7 @@
 ## 首次加载顺序
 
 1. [docs/context/CURRENT_HANDOFF.md](docs/context/CURRENT_HANDOFF.md)
-2. 当前阶段 handoff：
+2. 最近关闭阶段 handoff（用于追溯最近 phase；当前无活动 phase）：
    [docs/phases/phase-10-platform-evaluation/HANDOFF.md](docs/phases/phase-10-platform-evaluation/HANDOFF.md)
 3. 在进入正式实现、阶段切换或中途重规划前，读取
    [docs/process/DEVELOPMENT_FLOW.md](docs/process/DEVELOPMENT_FLOW.md)
@@ -49,7 +49,7 @@
 - 需要项目概览、快速开始、公开导航：读 [README.md](README.md)
 - 需要阶段顺序、退出条件、前置依赖：读 [docs/roadmap/PROJECT_DEVELOPMENT_PLAN.md](docs/roadmap/PROJECT_DEVELOPMENT_PLAN.md)
 - 需要 `docs/` 目录 owns / must-not-own 规则：读 [docs/README.md](docs/README.md)
-- 需要当前阶段 requirements / architecture / tests：读取对应 PRD、技术设计、测试计划
+- 需要活动阶段 requirements / architecture / tests：读取对应 PRD、技术设计、测试计划；当前无活动 phase
 
 ## 常用验证命令
 

@@ -173,8 +173,8 @@ Phase 3 需要显式处理的失败模式包括：
 
 现有测试锚点：
 
-- [MemoryReadWriteServiceImplTest.java](/Users/ccomma/Desktop/dish-agent/dish-memory/src/test/java/com/example/dish/memory/service/impl/MemoryReadWriteServiceImplTest.java)
-- [ApprovalTicketServiceImplTest.java](/Users/ccomma/Desktop/dish-agent/dish-memory/src/test/java/com/example/dish/memory/service/impl/ApprovalTicketServiceImplTest.java)
+- [MemoryReadWriteServiceImplTest.java](../../dish-memory/src/test/java/com/example/dish/memory/service/impl/MemoryReadWriteServiceImplTest.java)
+- [ApprovalTicketServiceImplTest.java](../../dish-memory/src/test/java/com/example/dish/memory/service/impl/ApprovalTicketServiceImplTest.java)
 
 ## Trade-off 与未选方案
 

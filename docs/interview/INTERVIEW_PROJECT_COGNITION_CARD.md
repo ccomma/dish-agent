@@ -64,15 +64,16 @@
 ## 现在已经完成了什么
 
 - 微服务主链、Control Plane、双层记忆、Execution Runtime、全链路可观测已经落地
-- 当前最值得继续做的是 Phase 6，把检索升级做成真实餐饮知识底座
+- Phase 1–10 已完成并关闭；当前最值得做的是补真实部署证据，或先规划新的独立 phase，而不是继续扩写历史阶段
 
-## 哪些还是未来方向
+## 哪些仍需重新立项或部署验证
 
-- 更强的 Agentic RAG / GraphRAG
-- 用户级记忆与生命周期治理
-- 多租户质量平台、灰度、benchmark、Agent 生命周期平台
+- 更强的 Agentic RAG、GraphRAG 与动态执行图语义
+- OCR / 视觉模型等真实多模态理解
+- 持续 benchmark、在线质量抽样和真实流量灰度联动
+- Redis、Neo4j、Elasticsearch 的 ACL、TLS、集群一致性和性能验收
 
-这些方向成立，但不应被说成已经完成。
+Phase 8–10 的合同与适配边界已经完成，但不得把未接入的外部集群、流量系统或视觉模型说成已经部署。
 
 ## 正式文档入口
 
@@ -80,4 +81,5 @@
 - 长期判断：[DESIGN.md](../../DESIGN.md)
 - 阶段路线：[docs/roadmap/PROJECT_DEVELOPMENT_PLAN.md](../roadmap/PROJECT_DEVELOPMENT_PLAN.md)
 - 历史阶段文档：[docs/prd/](../prd/), [docs/technical/](../technical/), [docs/testing/](../testing/)
-- 当前阶段：[docs/phases/phase-06-rag-2.0/HANDOFF.md](../phases/phase-06-rag-2.0/HANDOFF.md)
+- 当前执行态：[docs/context/CURRENT_HANDOFF.md](../context/CURRENT_HANDOFF.md)
+- 最近关闭阶段：[docs/phases/phase-10-platform-evaluation/HANDOFF.md](../phases/phase-10-platform-evaluation/HANDOFF.md)

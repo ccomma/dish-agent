@@ -12,8 +12,8 @@
 | `INTERVIEW_PROJECT_COGNITION_CARD.md` | 项目认知卡，一页抓住项目定义、阶段演化和三条黄金链路 | 完整讲述细节与正式技术契约 |
 | `INTERVIEW_DUAL_ROLE_FRAMING.md` | 同一项目分别面向 AI / Agent 岗与 Java 后端 / 架构岗的讲法重组 | 重新定义项目事实 |
 | `INTERVIEW_QUESTION_BANK.md` | 高频追问、答题路线、推荐引用文档与代码锚点 | 当前正式 phase 规划或执行边界 |
-| `INTERVIEW_STRATEGY.md` | 接下来 1 个月如何把 `dish-agent` 收敛成高说服力面试作品的大体方案 | 当前 phase 的正式执行边界 |
-| `INTERVIEW_PHASE_PLAN.md` | 面试导向的阶段推进顺序、时间预算、性价比和价值评估 | 正式产品 roadmap 的 source of truth |
+| `INTERVIEW_STRATEGY.md` | Phase 6–10 完成前的一个月展示收敛策略快照 | 当前 phase 的正式执行边界 |
+| `INTERVIEW_PHASE_PLAN.md` | Phase 6–10 完成前的面试导向阶段顺序与性价比判断 | 正式产品 roadmap 的 source of truth |
 | `INTERVIEW_GUIDE.md` | 面试讲述方式、黄金业务场景、技术点与问题映射 | 项目真实技术契约 |
 | `INTERVIEW_EXTENSIONS.md` | 可选扩展方向库与长期加分项 | 当前 1 个月内的默认优先级 |
 

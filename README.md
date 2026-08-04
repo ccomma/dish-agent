@@ -11,6 +11,7 @@
 - 已完成：Phase 9 `多模态资产与知识图谱`
 - 已完成：Phase 10 `平台化与评测体系` 已实施、验收并合并到 `main`
 - 当前状态：Phase 1-10 路线图已关闭，无已批准的待执行阶段
+- 最近加固：用户记忆 TTL、图谱删除 trace、质量报告缺失语义，以及 Redis 历史载荷的版本化 JSON 与精确反序列化白名单已完成审查修复
 
 ## 阅读路径
 
@@ -55,7 +56,7 @@
 ```text
 HTTP / Dashboard
   -> dish-gateway
-  -> control plane
+  -> Control Plane
      -> dish-planner
      -> dish-policy
      -> dish-memory
@@ -63,6 +64,12 @@ HTTP / Dashboard
      -> dish-agent-dish
      -> dish-agent-workorder
      -> dish-agent-chat
+
+dish-memory
+  -> Redis / InMemory（会话、用户记忆、运行态、平台治理）
+  -> portable hybrid（InMemory / Milvus dense + canonical BM25 + RRF）
+  -> Elasticsearch（单次 match + knn）
+  -> Neo4j / InMemory（tenant-scoped knowledge graph）
 ```
 
 ## 模块职责
@@ -84,6 +91,7 @@ HTTP / Dashboard
 3. 记忆读写统一走 `dish-memory`，Agent 不直接操作底层存储。
 4. 高风险业务动作需经 policy 判定，必要时进入审批闭环。
 5. 追踪规范统一为 HTTP `X-Trace-Id`、Dubbo attachment `traceId`、日志 `traceId=%X{traceId}`。
+6. 外部存储通过 `dish-memory` 内部端口和 adapter 隔离；没有真实集群时验证合同，不伪造集群兼容性或性能结论。
 
 ## 本地开发
 
