@@ -51,9 +51,9 @@ session summary 由 Gateway 在一次对话得到有效业务结果后，以既�
 
 - Redis key：`dish:memory:{tenantId}:subject:{subjectId}:profile`。
 - summary key：`dish:memory:{tenantId}:subject:{subjectId}:summary:{sessionId}`；索引 key：`dish:memory:{tenantId}:subject:{subjectId}:summaries`。
-- value 使用版本化 JSON codec；每次成功 upsert 刷新 `memory.user-profile.ttl`，默认 90d，必须为正。
+- value 使用带 `schemaVersion` 的 JSON codec；迁移期只通过类型白名单、深度、引用数和载荷大小过滤器读取历史 Base64 Java 序列化值，新写入不再产生原生序列化载荷。每次成功 upsert 刷新 `memory.user-profile.ttl`，默认 90d，必须为正。
 - summary 与索引使用 `memory.user-summary.ttl`，默认 30d；索引只保存受限数量的 sessionId，并在读取时过滤不存在或过期的 summary。
-- in-memory 实现使用相同联合 key 和可注入时钟，读取时清理过期记录。
+- in-memory 实现使用相同联合 key 和可注入时钟，列表与按 session 读取都会清理过期记录；过期后同 session 可按首次版本重新建立 summary。
 - delete 清除该 subject 的 profile、summary 与 summary 索引，幂等返回成功，不触碰 session timeline、approval、runtime 或 long-term knowledge。
 - subjectId 仅允许 `[A-Za-z0-9._:-]`，最大 128 字符；日志只记录 hash/是否存在，不记录原值。
 

@@ -91,7 +91,12 @@ public class PlatformGovernanceServiceImpl implements PlatformGovernanceService 
     public EvaluationSubmitResult getQualityReport(QualityReportQuery query) {
         if (query == null || !tokens(query.tenantId(), query.runId(), query.traceId()))
             return evaluationResult("get_report", new EvaluationSubmitResult(false, "INVALID", "参数非法", null));
-        return evaluationResult("get_report", new EvaluationSubmitResult(true, "OK", "", store.report(query.tenantId(), query.runId())));
+        QualityReport report = store.report(query.tenantId(), query.runId());
+        if (report == null) {
+            return evaluationResult("get_report",
+                    new EvaluationSubmitResult(false, "NOT_FOUND", "评测报告不存在", null));
+        }
+        return evaluationResult("get_report", new EvaluationSubmitResult(true, "OK", "", report));
     }
 
     private boolean validEvaluation(EvaluationRunSubmitRequest request) {

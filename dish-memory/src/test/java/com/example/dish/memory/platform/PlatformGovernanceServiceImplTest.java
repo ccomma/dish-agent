@@ -40,7 +40,10 @@ class PlatformGovernanceServiceImplTest {
         assertEquals(3, report.report().sampleSize());
         assertEquals(2.0 / 3.0, report.report().successRate(), 0.0001);
         assertEquals(300, report.report().p95LatencyMs());
-        assertNull(service.getQualityReport(new QualityReportQuery("STORE_B", "RUN_1", "TRACE_Q")).report());
+        var missing = service.getQualityReport(new QualityReportQuery("STORE_B", "RUN_1", "TRACE_Q"));
+        assertFalse(missing.success());
+        assertEquals("NOT_FOUND", missing.status());
+        assertNull(missing.report());
     }
 
     private AgentReleaseUpsertRequest release(String version, int rollout, String role, long expected) {

@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import com.example.dish.memory.support.UserMemoryCodec;
+import com.example.dish.memory.support.VersionedRedisValueCodec;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -44,7 +44,7 @@ public class UserMemoryStorage {
     }
 
     public UserProfile profile(String tenantId, String subjectId) {
-        if (usesRedis()) return UserMemoryCodec.decode(redisTemplate.opsForValue().get(profileKey(tenantId, subjectId)), UserProfile.class);
+        if (usesRedis()) return VersionedRedisValueCodec.decode(redisTemplate.opsForValue().get(profileKey(tenantId, subjectId)), UserProfile.class);
         UserProfile profile = PROFILES.get(subjectKey(tenantId, subjectId));
         if (profile != null && !profile.expiresAt().isAfter(clock.instant())) {
             PROFILES.remove(subjectKey(tenantId, subjectId));
@@ -55,7 +55,7 @@ public class UserMemoryStorage {
 
     public void saveProfile(UserProfile profile) {
         if (usesRedis()) {
-            redisTemplate.opsForValue().set(profileKey(profile.tenantId(), profile.subjectId()), UserMemoryCodec.encode(profile), profileTtl);
+            redisTemplate.opsForValue().set(profileKey(profile.tenantId(), profile.subjectId()), VersionedRedisValueCodec.encode(profile), profileTtl);
             return;
         }
         PROFILES.put(subjectKey(profile.tenantId(), profile.subjectId()), profile);
@@ -64,14 +64,20 @@ public class UserMemoryStorage {
     public Duration summaryTtl() { return summaryTtl; }
 
     public UserSessionSummary summary(String tenantId, String subjectId, String sessionId) {
-        if (usesRedis()) return UserMemoryCodec.decode(redisTemplate.opsForValue().get(summaryRedisKey(tenantId, subjectId, sessionId)), UserSessionSummary.class);
-        return SUMMARIES.get(summaryKey(tenantId, subjectId, sessionId));
+        if (usesRedis()) return VersionedRedisValueCodec.decode(redisTemplate.opsForValue().get(summaryRedisKey(tenantId, subjectId, sessionId)), UserSessionSummary.class);
+        String key = summaryKey(tenantId, subjectId, sessionId);
+        UserSessionSummary summary = SUMMARIES.get(key);
+        if (summary != null && !summary.expiresAt().isAfter(clock.instant())) {
+            SUMMARIES.remove(key);
+            return null;
+        }
+        return summary;
     }
 
     public void saveSummary(UserSessionSummary summary) {
         if (usesRedis()) {
             String key = summaryRedisKey(summary.tenantId(), summary.subjectId(), summary.sessionId());
-            redisTemplate.opsForValue().set(key, UserMemoryCodec.encode(summary), summaryTtl);
+            redisTemplate.opsForValue().set(key, VersionedRedisValueCodec.encode(summary), summaryTtl);
             String index = summaryIndexKey(summary.tenantId(), summary.subjectId());
             redisTemplate.opsForSet().add(index, summary.sessionId());
             redisTemplate.expire(index, summaryTtl);

@@ -42,6 +42,18 @@ class KnowledgeGraphServiceImplTest {
         assertTrue(service.findPaths(new GraphPathQuery("STORE_A", "A", null, 1, 10, "TRACE_Q")).paths().isEmpty());
     }
 
+    @Test
+    void shouldRejectDeleteWithoutTraceId() {
+        InMemoryGraphStore store = new InMemoryGraphStore();
+        KnowledgeGraphServiceImpl service = new KnowledgeGraphServiceImpl(store);
+        service.upsertNode(node("A", "宫保鸡丁"));
+
+        GraphWriteResult result = service.delete(new GraphDeleteRequest("STORE_A", "NODE", "A", ""));
+
+        assertFalse(result.success());
+        assertNotNull(store.node("STORE_A", "A"));
+    }
+
     private KnowledgeNodeUpsertRequest node(String id, String name) { return new KnowledgeNodeUpsertRequest("STORE_A", id, "DISH", name, Map.of(), 0, "TRACE"); }
     private KnowledgeEdgeUpsertRequest edge(String id, String from, String to, String relation) { return new KnowledgeEdgeUpsertRequest("STORE_A", id, from, to, relation, Map.of(), 0, "TRACE"); }
 }
