@@ -1,7 +1,7 @@
 package com.example.dish.memory.platform;
 
 import com.example.dish.control.platform.model.QualityReport;
-import com.example.dish.memory.support.UserMemoryCodec;
+import com.example.dish.memory.support.VersionedRedisValueCodec;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.util.List;
@@ -13,7 +13,7 @@ public class RedisPlatformGovernanceStore implements PlatformGovernanceStore {
     public RedisPlatformGovernanceStore(StringRedisTemplate redis) { this.redis = redis; }
 
     public Release release(String tenant, String agent, String version) {
-        return UserMemoryCodec.decode(redis.opsForValue().get(releaseKey(tenant, agent, version)), Release.class);
+        return VersionedRedisValueCodec.decode(redis.opsForValue().get(releaseKey(tenant, agent, version)), Release.class);
     }
     public List<Release> releases(String tenant, String agent) {
         var versions = redis.opsForSet().members(releaseIndexKey(tenant, agent));
@@ -21,20 +21,20 @@ public class RedisPlatformGovernanceStore implements PlatformGovernanceStore {
         return versions.stream().map(version -> release(tenant, agent, version)).filter(java.util.Objects::nonNull).toList();
     }
     public void save(Release release) {
-        redis.opsForValue().set(releaseKey(release.tenant(), release.agent(), release.version()), UserMemoryCodec.encode(release));
+        redis.opsForValue().set(releaseKey(release.tenant(), release.agent(), release.version()), VersionedRedisValueCodec.encode(release));
         redis.opsForSet().add(releaseIndexKey(release.tenant(), release.agent()), release.version());
     }
     public Tool tool(String tenant, String name) {
-        return UserMemoryCodec.decode(redis.opsForValue().get(toolKey(tenant, name)), Tool.class);
+        return VersionedRedisValueCodec.decode(redis.opsForValue().get(toolKey(tenant, name)), Tool.class);
     }
     public void save(Tool tool) {
-        redis.opsForValue().set(toolKey(tool.tenant(), tool.name()), UserMemoryCodec.encode(tool));
+        redis.opsForValue().set(toolKey(tool.tenant(), tool.name()), VersionedRedisValueCodec.encode(tool));
     }
     public boolean saveRunIfAbsent(String tenant, String runId, EvaluationRunFact run) {
-        return Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(runKey(tenant, runId), UserMemoryCodec.encode(run)));
+        return Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(runKey(tenant, runId), VersionedRedisValueCodec.encode(run)));
     }
     public QualityReport report(String tenant, String runId) {
-        EvaluationRunFact run = UserMemoryCodec.decode(
+        EvaluationRunFact run = VersionedRedisValueCodec.decode(
                 redis.opsForValue().get(runKey(tenant, runId)), EvaluationRunFact.class);
         return run == null ? null : run.report();
     }

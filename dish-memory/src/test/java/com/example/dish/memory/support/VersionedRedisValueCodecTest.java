@@ -1,6 +1,7 @@
 package com.example.dish.memory.support;
 
 import com.example.dish.control.memory.user.model.UserProfile;
+import com.example.dish.control.memory.user.model.UserSessionSummary;
 import com.example.dish.control.platform.model.EvaluationObservation;
 import com.example.dish.control.platform.model.QualityReport;
 import com.example.dish.memory.platform.PlatformGovernanceStore;
@@ -21,15 +22,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class UserMemoryCodecTest {
+class VersionedRedisValueCodecTest {
 
     @Test
     void shouldRoundTripSupportedUserMemoryType() {
         UserProfile profile = new UserProfile("STORE_A", "USER_1", Map.of(), 1,
                 "SESSION_1", "TRACE_1", Instant.EPOCH, Instant.EPOCH.plusSeconds(60));
 
-        String encoded = UserMemoryCodec.encode(profile);
-        UserProfile decoded = UserMemoryCodec.decode(encoded, UserProfile.class);
+        String encoded = VersionedRedisValueCodec.encode(profile);
+        UserProfile decoded = VersionedRedisValueCodec.decode(encoded, UserProfile.class);
 
         assertTrue(encoded.startsWith("{"));
         assertTrue(encoded.contains("\"schemaVersion\":1"));
@@ -45,8 +46,8 @@ class UserMemoryCodecTest {
                 "OP_1",
                 "TRACE_1");
 
-        PlatformGovernanceStore.EvaluationRunFact decoded = UserMemoryCodec.decode(
-                UserMemoryCodec.encode(fact), PlatformGovernanceStore.EvaluationRunFact.class);
+        PlatformGovernanceStore.EvaluationRunFact decoded = VersionedRedisValueCodec.decode(
+                VersionedRedisValueCodec.encode(fact), PlatformGovernanceStore.EvaluationRunFact.class);
 
         assertEquals(fact, decoded);
     }
@@ -56,9 +57,40 @@ class UserMemoryCodecTest {
         UserProfile profile = new UserProfile("STORE_A", "USER_1", Map.of(), 1,
                 "SESSION_1", "TRACE_1", Instant.EPOCH, Instant.EPOCH.plusSeconds(60));
 
-        UserProfile decoded = UserMemoryCodec.decode(legacyPayload(profile), UserProfile.class);
+        UserProfile decoded = VersionedRedisValueCodec.decode(legacyPayload(profile), UserProfile.class);
 
         assertEquals(profile, decoded);
+    }
+
+    @Test
+    void shouldReadAllSupportedLegacyPayloadsDuringMigration() {
+        UserSessionSummary summary = new UserSessionSummary("STORE_A", "USER_1", "SESSION_1",
+                "CHAT", "ACTIVE", 2, 1, "TRACE_1", Instant.EPOCH, Instant.EPOCH.plusSeconds(60));
+        PlatformGovernanceStore.Release release = new PlatformGovernanceStore.Release(
+                "STORE_A", "CHAT", "1.0.0", "ACTIVE", 100, 1, 1, "TRACE_1");
+        PlatformGovernanceStore.Tool tool = new PlatformGovernanceStore.Tool(
+                "STORE_A", "SEARCH", "PLATFORM", "LOW", "ACTIVE", List.of("CHAT"), 1, "TRACE_1");
+        QualityReport report = new QualityReport("STORE_A", "RUN_1", "DATASET_1", 1, 1, 1, 10);
+        PlatformGovernanceStore.EvaluationRunFact evaluation = new PlatformGovernanceStore.EvaluationRunFact(
+                report,
+                List.of(new EvaluationObservation("CASE_1", "CHAT", "CHAT", true, 10, "TRACE_CASE")),
+                "OP_1",
+                "TRACE_1");
+
+        assertEquals(summary, VersionedRedisValueCodec.decode(legacyPayload(summary), UserSessionSummary.class));
+        assertEquals(release, VersionedRedisValueCodec.decode(legacyPayload(release), PlatformGovernanceStore.Release.class));
+        assertEquals(tool, VersionedRedisValueCodec.decode(legacyPayload(tool), PlatformGovernanceStore.Tool.class));
+        assertEquals(evaluation, VersionedRedisValueCodec.decode(
+                legacyPayload(evaluation), PlatformGovernanceStore.EvaluationRunFact.class));
+    }
+
+    @Test
+    void shouldWrapMalformedLegacyBase64AsDecodeFailure() {
+        IllegalStateException error = assertThrows(
+                IllegalStateException.class,
+                () -> VersionedRedisValueCodec.decode("not-base64!", UserProfile.class));
+
+        assertEquals("用户记忆解码失败", error.getMessage());
     }
 
     @Test
@@ -66,7 +98,7 @@ class UserMemoryCodecTest {
         UnexpectedPayload.readObjectCalled = false;
         String payload = legacyPayload(new UnexpectedPayload());
 
-        assertThrows(IllegalStateException.class, () -> UserMemoryCodec.decode(payload, Object.class));
+        assertThrows(IllegalStateException.class, () -> VersionedRedisValueCodec.decode(payload, Object.class));
         assertFalse(UnexpectedPayload.readObjectCalled);
     }
 
@@ -74,7 +106,7 @@ class UserMemoryCodecTest {
     void shouldRejectOversizedJsonPayloadBeforeMapping() {
         String payload = "{\"schemaVersion\":1,\"payload\":\"" + "x".repeat(4 * 1024 * 1024) + "\"}";
 
-        assertThrows(IllegalStateException.class, () -> UserMemoryCodec.decode(payload, Object.class));
+        assertThrows(IllegalStateException.class, () -> VersionedRedisValueCodec.decode(payload, Object.class));
     }
 
     private String legacyPayload(Serializable value) {
