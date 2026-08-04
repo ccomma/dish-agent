@@ -1,6 +1,75 @@
-package com.example.dish.memory.platform; import com.example.dish.control.platform.model.QualityReport; import java.util.*; import java.util.concurrent.ConcurrentHashMap;
+package com.example.dish.memory.platform;
+
+import com.example.dish.control.platform.model.QualityReport;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+
+/** 单实例平台治理事实存储，用于本地运行和确定性测试。 */
 public class InMemoryPlatformGovernanceStore implements PlatformGovernanceStore {
- private final Map<String,Release> releases=new ConcurrentHashMap<>(); private final Map<String,Tool> tools=new ConcurrentHashMap<>(); private final Map<String,EvaluationRunFact> runs=new ConcurrentHashMap<>(); private final Map<String,java.util.concurrent.atomic.AtomicLong> sequences=new ConcurrentHashMap<>();
- public Release release(String t,String a,String v){return releases.get(t+"::"+a+"::"+v);} public List<Release> releases(String t,String a){return releases.values().stream().filter(r->r.tenant().equals(t)&&r.agent().equals(a)).toList();} public void save(Release r){releases.put(r.tenant()+"::"+r.agent()+"::"+r.version(),r);} public Tool tool(String t,String n){return tools.get(t+"::"+n);} public void save(Tool x){tools.put(x.tenant()+"::"+x.name(),x);} public boolean saveRunIfAbsent(String t,String id,EvaluationRunFact r){return runs.putIfAbsent(t+"::"+id,r)==null;} public QualityReport report(String t,String id){EvaluationRunFact run=runs.get(t+"::"+id);return run==null?null:run.report();}
- public long nextReleaseSequence(String t,String a){return sequences.computeIfAbsent(t+"::"+a,k->new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();}
+    private final Map<String, Release> releases = new ConcurrentHashMap<>();
+    private final Map<String, Tool> tools = new ConcurrentHashMap<>();
+    private final Map<String, EvaluationRunFact> runs = new ConcurrentHashMap<>();
+    private final Map<String, AtomicLong> sequences = new ConcurrentHashMap<>();
+
+    @Override
+    public Release release(String tenant, String agent, String version) {
+        return releases.get(releaseKey(tenant, agent, version));
+    }
+
+    @Override
+    public List<Release> releases(String tenant, String agent) {
+        return releases.values().stream()
+                .filter(release -> release.tenant().equals(tenant) && release.agent().equals(agent))
+                .toList();
+    }
+
+    @Override
+    public void save(Release release) {
+        releases.put(releaseKey(release.tenant(), release.agent(), release.version()), release);
+    }
+
+    @Override
+    public Tool tool(String tenant, String name) {
+        return tools.get(toolKey(tenant, name));
+    }
+
+    @Override
+    public void save(Tool tool) {
+        tools.put(toolKey(tool.tenant(), tool.name()), tool);
+    }
+
+    @Override
+    public boolean saveRunIfAbsent(String tenant, String runId, EvaluationRunFact run) {
+        return runs.putIfAbsent(runKey(tenant, runId), run) == null;
+    }
+
+    @Override
+    public QualityReport report(String tenant, String runId) {
+        EvaluationRunFact run = runs.get(runKey(tenant, runId));
+        return run == null ? null : run.report();
+    }
+
+    @Override
+    public long nextReleaseSequence(String tenant, String agent) {
+        return sequences.computeIfAbsent(sequenceKey(tenant, agent), ignored -> new AtomicLong()).incrementAndGet();
+    }
+
+    private String releaseKey(String tenant, String agent, String version) {
+        return tenant + "::" + agent + "::" + version;
+    }
+
+    private String toolKey(String tenant, String name) {
+        return tenant + "::" + name;
+    }
+
+    private String runKey(String tenant, String runId) {
+        return tenant + "::" + runId;
+    }
+
+    private String sequenceKey(String tenant, String agent) {
+        return tenant + "::" + agent;
+    }
 }

@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.Clock;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -77,5 +78,48 @@ class UserMemoryServiceImplTest {
         }
 
         assertEquals(50, storage.summaries("STORE_A", "USER_1", 100).size());
+    }
+
+    @Test
+    void shouldTreatExpiredSummaryAsMissingWhenUpsertingSameSession() {
+        MutableClock clock = new MutableClock(Instant.parse("2026-08-01T00:00:00Z"));
+        UserMemoryStorage expiringStorage = new UserMemoryStorage(clock, Duration.ofDays(90), Duration.ofHours(1));
+        UserMemoryServiceImpl expiringService = new UserMemoryServiceImpl(expiringStorage, clock);
+        expiringService.upsertSessionSummary(new UserSessionSummaryUpsertRequest(
+                "STORE_A", "USER_1", "SESSION_1", "GENERAL_CHAT", "COMPLETED", 1, 0, "TRACE_1"));
+
+        clock.advance(Duration.ofHours(2));
+        var recreated = expiringService.upsertSessionSummary(new UserSessionSummaryUpsertRequest(
+                "STORE_A", "USER_1", "SESSION_1", "DISH_QUESTION", "COMPLETED", 2, 0, "TRACE_2"));
+
+        assertTrue(recreated.success());
+        assertEquals(1, recreated.summary().version());
+    }
+
+    private static final class MutableClock extends Clock {
+        private Instant instant;
+
+        private MutableClock(Instant instant) {
+            this.instant = instant;
+        }
+
+        private void advance(Duration duration) {
+            instant = instant.plus(duration);
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return instant;
+        }
     }
 }

@@ -65,7 +65,13 @@ public class UserMemoryStorage {
 
     public UserSessionSummary summary(String tenantId, String subjectId, String sessionId) {
         if (usesRedis()) return UserMemoryCodec.decode(redisTemplate.opsForValue().get(summaryRedisKey(tenantId, subjectId, sessionId)), UserSessionSummary.class);
-        return SUMMARIES.get(summaryKey(tenantId, subjectId, sessionId));
+        String key = summaryKey(tenantId, subjectId, sessionId);
+        UserSessionSummary summary = SUMMARIES.get(key);
+        if (summary != null && !summary.expiresAt().isAfter(clock.instant())) {
+            SUMMARIES.remove(key);
+            return null;
+        }
+        return summary;
     }
 
     public void saveSummary(UserSessionSummary summary) {

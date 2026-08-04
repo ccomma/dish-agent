@@ -54,7 +54,7 @@ public class KnowledgeGraphServiceImpl implements KnowledgeGraphService {
     }
 
     public GraphWriteResult delete(GraphDeleteRequest request) {
-        if (request == null || !validTokens(request.tenantId(), request.entityType(), request.entityId())
+        if (request == null || !validTokens(request.tenantId(), request.entityType(), request.entityId(), request.traceId())
                 || !Set.of("NODE", "EDGE", "ASSET").contains(request.entityType())) return invalid();
         store.delete(request.tenantId(), request.entityType(), request.entityId());
         return ok(0);
